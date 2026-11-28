@@ -1,5 +1,48 @@
 /* ==========================================================
-   Projects page: the ONLY place you edit to add, remove or reorder projects.
+   Site data: the only place you edit to add, remove or reorder work.
+
+   SELECTED_WORK  the rows in the home page's "Selected work" list
+   PROJECTS       the full-screen cards on the Projects page
+   ========================================================== */
+
+/* ---------- Home page: Selected work ----------
+   Rendered by js/selected-work.js. Keep it to four rows (they fill one
+   screen). The full case for each project lives in PROJECTS below; this
+   table only controls what the home page shows and in what order.
+
+   title, meta   project name and the one-line credit under it
+   year          shown on the right (hidden on phones)
+   href          where the row goes
+   external      false to keep the link in the same tab (defaults to true)
+   -------------------------------------------------- */
+window.SELECTED_WORK = [
+  {
+    title: 'MYSverse',
+    meta: 'Roblox games \u00b7 Contract developer',
+    year: '2022\u20132025',
+    href: 'https://mysver.se'
+  },
+  {
+    title: 'CLiCScrape',
+    meta: 'Chrome extension \u00b7 Creator',
+    year: '2026',
+    href: 'https://clicscrape.alpintang.xyz'
+  },
+  {
+    title: 'MMU SportsMania',
+    meta: 'Event website \u00b7 Designer & developer',
+    year: '2026',
+    href: 'https://mmusportsmania.xyz/'
+  },
+  {
+    title: 'This website',
+    meta: 'Portfolio \u00b7 Designer & developer',
+    year: '2026',
+    href: 'https://github.com/Ex-lted/alpintang-portfolio'
+  }
+];
+
+/* ---------- Projects page: full-screen cards ----------
    Each object becomes one full-screen card; the stack effect adapts to any count.
 
    title, blurb  one-line description (keep it to one sentence)
@@ -12,7 +55,7 @@
    image         { src, alt, position }  position = CSS object-position (the focal point)
    video         optional { src, poster }. Plays only while its card is the visible one.
                  When a video is set, `image` is ignored, so use `poster` for the still.
-   ========================================================== */
+   -------------------------------------------------- */
 window.PROJECTS = [
   {
     title: 'MYSverse',

@@ -25,7 +25,7 @@ The site presents who I am, what I've built, and how to reach me, in three pages
 - **Hero.** The name set large in Instrument Serif italic over a live ASCII field, with a one-line pitch and two actions (See my work, Say hello).
 - **Introduction.** Portrait, the short version of my background, and body copy that inks in word by word as you scroll.
 - **"My story."** A winding road drawn by scroll, with numbered stops that reveal their cards as the road reaches them.
-- **Selected work.** Four ruled rows linking to the main projects, plus a link to the full Projects page.
+- **Selected work.** Four ruled rows built from `SELECTED_WORK` in `js/projects-data.js`, plus a link to the full Projects page.
 - **Contact close.** "Say hi." with email and LinkedIn buttons.
 
 ### Projects
@@ -95,8 +95,9 @@ Light and dark are CSS custom properties on `:root`. The header button toggles b
 │   │   ├── ascii.js               interactive ASCII hero
 │   │   ├── roadmap.js             scroll-drawn story road
 │   │   ├── sounds.js              opt-in sound system
-│   │   ├── projects-data.js       the only file to edit to add or reorder projects
-│   │   ├── projects-stack.js      renders the project deck from that data
+│   │   ├── projects-data.js       the only file to edit: SELECTED_WORK and PROJECTS
+│   │   ├── selected-work.js       builds the home page's Selected work rows
+│   │   ├── projects-stack.js      renders the project deck from the same data
 │   │   └── vendor/                gsap.min.js, ScrollTrigger.min.js
 │   ├── sounds/                    CC0 mp3s and CREDITS.txt
 │   ├── index.html                 all three pages
