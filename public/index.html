@@ -8,6 +8,16 @@
 
 		<meta name="description" content="Student, software builder, and curious about how things work.">
 		<meta name="color-scheme" content="light dark">
+		<script>
+			// apply a saved theme before the first paint so the page never flashes the wrong one
+			try {
+				var savedTheme = localStorage.getItem('theme');
+				if (savedTheme === 'light' || savedTheme === 'dark') {
+					document.documentElement.setAttribute('data-theme', savedTheme);
+					document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+				}
+			} catch (error) {}
+		</script>
 		<meta name="theme-color" content="#f1ecdf" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 		<link rel="canonical" href="https://www.alpintang.xyz/">
@@ -34,7 +44,7 @@
 		<link rel="stylesheet" href="/css/projects-stack.css">
 	</head>
 	<body>
-		<button class="skip" type="button" onclick="document.getElementById('main').focus()">Skip to content</button>
+		<a class="skip" href="#main">Skip to content</a>
 		<header>
 			<a class="brand" href="/about" data-p="about">Alpin</a>
 			<nav aria-label="Main">
@@ -110,7 +120,7 @@
 									<div class="polaroid">
 										<span class="tape t1"></span>
 										<span class="tape t2"></span>
-										<img src="/images/polaroid.jpg" alt="Oreo, a long-haired tabby cat sitting on a tiled floor" loading="lazy" decoding="async">
+										<img src="/images/polaroid.jpg" width="560" height="700" alt="Oreo, a long-haired tabby cat sitting on a tiled floor" loading="lazy" decoding="async">
 										<p>Say hi to Oreo!</p>
 									</div>
 								</div>

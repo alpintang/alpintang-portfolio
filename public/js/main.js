@@ -5,19 +5,32 @@
   var canonEl = document.querySelector('link[rel="canonical"]');
   var SITE = canonEl ? canonEl.getAttribute('href').replace(/\/+$/, '') : '';
   var links = document.querySelectorAll('nav a');
+  var focusOnSwap = false;
+
+  function markNav(id) {
+    links.forEach(function (link) {
+      var on = link.dataset.p === id;
+      link.classList.toggle('on', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
 
   function swap(id) {
     pages.forEach(function (page) {
       document.getElementById(page).classList.toggle('active', page === id);
     });
-    links.forEach(function (link) {
-      link.classList.toggle('on', link.dataset.p === id);
-    });
+    markNav(id);
     document.querySelectorAll('.rv').forEach(function (element) {
       element.classList.remove('in');
       io.observe(element);
     });
     window.scrollTo(0, 0);
+    if (focusOnSwap) {
+      focusOnSwap = false;
+      var mainEl = document.getElementById('main');
+      if (mainEl) mainEl.focus({ preventScroll: true });
+    }
     upd();
   }
 
@@ -43,13 +56,12 @@
     if (canon) canon.setAttribute('href', SITE + PATHS[id]);
 
     var currentPage = document.querySelector('.page.active');
-    links.forEach(function (link) {
-      link.classList.toggle('on', link.dataset.p === id);
-    });
+    markNav(id);
     clearTimeout(leaveT);
 
     if (currentPage && currentPage.id === id) {
       currentPage.classList.remove('leaving');
+      focusOnSwap = false;
       return;
     }
 
@@ -109,7 +121,10 @@
       requestAnimationFrame(upd);
     }
   }, { passive: true });
-  addEventListener('popstate', show);
+  addEventListener('popstate', function () {
+    focusOnSwap = true;
+    show();
+  });
 
   // Page links switch pages without a reload
   document.addEventListener('click', function (e) {
@@ -118,6 +133,7 @@
     if (!a || !PATHS[a.dataset.p]) return;
     e.preventDefault();
     var target = PATHS[a.dataset.p];
+    focusOnSwap = true;
     if (location.pathname !== target) history.pushState(null, '', target);
     else window.scrollTo(0, 0);
     show();
@@ -125,38 +141,55 @@
 
   var root = document.documentElement;
   var tb = document.getElementById('theme');
+  var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  var themeColors = document.querySelectorAll('meta[name="theme-color"]');
+  var darkMQ = matchMedia('(prefers-color-scheme: dark)');
+  var THEME_BG = { light: '#f1ecdf', dark: '#121214' };
 
-  function cur() {
-    var theme = root.getAttribute('data-theme');
-    if (theme) return theme;
-    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  function storedTheme() {
+    try {
+      var value = localStorage.getItem('theme');
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) { return null; }
   }
 
-  function paint() {
-    tb.textContent = cur() === 'dark' ? '☀︎' : '☾';
+  // null follows the system; 'light' / 'dark' is a user override. The meta is
+  // kept in sync so native UI and the browser chrome match the page.
+  function applyTheme(theme) {
+    if (theme) root.setAttribute('data-theme', theme);
+    else root.removeAttribute('data-theme');
+    if (schemeMeta) schemeMeta.setAttribute('content', theme || 'light dark');
+    var shown = theme || (darkMQ.matches ? 'dark' : 'light');
+    themeColors.forEach(function (meta) {
+      meta.setAttribute('content', THEME_BG[shown]);
+    });
+    tb.textContent = shown === 'dark' ? '☀︎' : '☾';
+    tb.setAttribute('aria-label', shown === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   }
-
-  try {
-    var storedTheme = localStorage.getItem('theme');
-    if (storedTheme === 'light' || storedTheme === 'dark') {
-      root.setAttribute('data-theme', storedTheme);
-    }
-  } catch (error) {}
 
   tb.addEventListener('click', function () {
-    var nextTheme = cur() === 'dark' ? 'light' : 'dark';
+    var system = darkMQ.matches ? 'dark' : 'light';
+    var current = storedTheme() || system;
+    var nextTheme = current === 'dark' ? 'light' : 'dark';
+    var pin = nextTheme === system ? null : nextTheme;   // toggling onto the system value un-pins
     root.classList.add('theming');
-    root.setAttribute('data-theme', nextTheme);
+    applyTheme(pin);
     clearTimeout(window.__tt);
     window.__tt = setTimeout(function () {
       root.classList.remove('theming');
     }, 700);
     try {
-      localStorage.setItem('theme', nextTheme);
+      if (pin) localStorage.setItem('theme', pin);
+      else localStorage.removeItem('theme');
     } catch (error) {}
-    paint();
   });
-  paint();
+
+  // follow the system again while no override is stored, and stay in sync across tabs
+  if (darkMQ.addEventListener) darkMQ.addEventListener('change', function () { applyTheme(storedTheme()); });
+  addEventListener('storage', function (e) {
+    if (e.key === 'theme') applyTheme(storedTheme());
+  });
+  applyTheme(storedTheme());
 
   var vio = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {

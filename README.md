@@ -55,7 +55,7 @@ All three pages live in `index.html` as `.page` sections; `main.js` shows one at
 - Cards alternate left and right around the road on wide screens; on phones the road runs down the left.
 
 ### Theme (`js/main.js`)
-Light and dark are CSS custom properties on `:root`. The header button toggles between them, the choice is stored in `localStorage`, and the system preference is used until a choice is made. The ASCII field re-tints itself for each theme.
+Light and dark are CSS custom properties on `:root`. A saved choice is applied by a tiny inline script before the first paint, so the page never flashes the wrong theme; the header button toggles it, and switching back to the system's current scheme clears the stored value so the site follows the OS again. The ASCII field re-tints itself for each theme.
 
 ### Sound (`js/sounds.js`)
 - Web Audio API with **recorded CC0 (public-domain) sound effects** in `sounds/`.

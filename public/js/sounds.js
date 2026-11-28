@@ -132,7 +132,8 @@
     var el = e.target.closest && e.target.closest(PRESS);
     if (el && e.detail === 0 && el.id !== 'sound' && !el.matches(PAGE_LINK)) play('click');   // keyboard activation
     if (e.target.closest && e.target.closest('#theme')) {                   // light/dark switch: the "flash"
-      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var theme = document.documentElement.getAttribute('data-theme');
+      var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       play('impact', { rate: dark ? 0.85 : 1.1 });
     }
   });
