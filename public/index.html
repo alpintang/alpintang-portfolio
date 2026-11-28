@@ -16,13 +16,13 @@
 		<meta property="og:site_name" content="Alpin">
 		<meta property="og:title" content="Alpin">
 		<meta property="og:description" content="Student, software builder, and curious about how things work.">
-		<meta property="og:image" content="https://www.alpintang.xyz/og-image.jpg">
+		<meta property="og:image" content="https://www.alpintang.xyz/images/og-image.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
 		<meta name="twitter:card" content="summary_large_image">
 		<meta name="twitter:title" content="Alpin">
 		<meta name="twitter:description" content="Student, software builder, and curious about how things work.">
-		<meta name="twitter:image" content="https://www.alpintang.xyz/og-image.jpg">
+		<meta name="twitter:image" content="https://www.alpintang.xyz/images/og-image.jpg">
 		<link rel="icon" href="/icon.svg" type="image/svg+xml">
 		<link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -31,6 +31,7 @@
 		<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="/css/style.css">
 		<link rel="stylesheet" href="/css/roadmap.css">
+		<link rel="stylesheet" href="/css/projects-stack.css">
 	</head>
 	<body>
 		<button class="skip" type="button" onclick="document.getElementById('main').focus()">Skip to content</button>
@@ -109,79 +110,8 @@
 			</div>
 
 			<div class="page" id="projects">
-				<div class="phead bg bg-laptop">
-					<h1>Projects.</h1>
-					<p>Things I’ve built and shipped.</p>
-				</div>
-				<div class="wrap">
-					<div class="proj-grid">
-						<article class="proj rv">
-							<div class="proj-text">
-							<div class="ph">
-								<img class="pl" src="/images/mysverse-icon.jpg" alt="MYSverse logo" width="44" height="44" loading="lazy" decoding="async">
-								<small>Game development</small>
-							</div>
-							<h3>MYSverse</h3>
-							<p>I contributed to MYSverse for three years and worked there as a part-time contract game developer. I programmed interactive minigames and core gameplay features for titles including <a href="https://www.roblox.com/games/4892731894/Lebuhraya-Malaysian-Driving-RP" target="_blank" rel="noopener">Lebuhraya</a> and <a href="https://www.roblox.com/games/481538620/Bandaraya" target="_blank" rel="noopener">Bandaraya</a>, then kept the games healthy after release by monitoring player feedback and community reports and prioritising the most critical bugs for fixes.</p>
-							<p>Through iterative updates, I improved overall playability and player retention.</p>
-							</div>
-							<div class="media photo">
-								<img src="/images/mysverse-photo.jpg" alt="MYSverse contributor badge, lanyard and dev shirt" loading="lazy" decoding="async">
-							</div>
-							<ul class="tags" aria-label="Technologies and skills">
-								<li>LuaU</li>
-								<li>Game Development</li>
-								<li>UI/UX</li>
-								<li>Full Stack Developer</li>
-							</ul>
-							<a class="btn" href="https://mysver.se" target="_blank" rel="noopener">Visit mysver.se</a>
-						</article>
-
-						<article class="proj rv">
-							<div class="proj-text">
-							<div class="ph">
-								<img class="pl" src="/images/clicscrape-icon.png" alt="CLiCScrape logo" width="44" height="44" loading="lazy" decoding="async">
-								<small>Chrome extension</small>
-							</div>
-							<h3>CLiCScrape</h3>
-							<p>A Chrome extension that walks you through MMU’s enrollment pages step by step, retrieves the class options for the courses you pick from pages you open yourself, and generates timetables that fit around every one of them.</p>
-							<p>Filter by free days, earliest start, latest end, or open classes only, then compare each plan as a weekly grid. Everything runs in your browser, with no server and no accounts.</p>
-							</div>
-							<div class="media">
-								<video src="/videos/clicscrape-demo.mp4" poster="/images/clicscrape-poster.jpg" aria-label="CLiCScrape demo video" muted loop playsinline controls preload="metadata" data-auto></video>
-							</div>
-							<ul class="tags" aria-label="Technologies and skills">
-								<li>JavaScript</li>
-								<li>Manifest V3</li>
-								<li>Shadow DOM</li>
-								<li>Chrome extension</li>
-							</ul>
-							<a class="btn" href="https://clicscrape.alpintang.xyz" target="_blank" rel="noopener">Visit CLiCScrape</a>
-						</article>
-
-						<article class="proj rv">
-							<div class="proj-text">
-							<div class="ph">
-								<img class="pl" src="/images/icon-2048.png" alt="Alpin" width="44" height="44" loading="lazy" decoding="async">
-								<small>Portfolio website</small>
-							</div>
-							<h3>This website</h3>
-							<p>Plain HTML, CSS and JavaScript, with scroll animations, an interactive ASCII header and a layout that holds up on both phones and desktops.</p>
-							<p>I designed and built all of it myself. It’s hosted on Cloudflare, deployed from GitHub, and the source is linked below.</p>
-							</div>
-							<div class="media photo">
-								<img src="/images/portfolio.png" alt="Screenshot of the About page of this website" loading="lazy" decoding="async">
-							</div>
-							<ul class="tags" aria-label="Technologies and skills">
-								<li>HTML</li>
-								<li>CSS</li>
-								<li>JavaScript</li>
-								<li>Cloudflare</li>
-							</ul>
-							<a class="btn" href="https://github.com/Ex-lted/alpintang-portfolio" target="_blank" rel="noopener">View on GitHub</a>
-						</article>
-					</div>
-				</div>
+				<section class="stack" id="stack" aria-label="Projects"></section>
+				<noscript><p style="padding:48px 22px;text-align:center">Projects need JavaScript to load.</p></noscript>
 			</div>
 
 			<div class="page" id="contact">
@@ -201,5 +131,9 @@
 		<script src="/js/sounds.js"></script>
 		<script src="/js/roadmap.js"></script>
 		<script src="/js/ascii.js"></script>
+		<script src="/js/vendor/gsap.min.js"></script>
+		<script src="/js/vendor/ScrollTrigger.min.js"></script>
+		<script src="/js/projects-data.js"></script>
+		<script src="/js/projects-stack.js"></script>
 	</body>
 </html>

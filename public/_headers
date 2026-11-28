@@ -1,0 +1,33 @@
+# Cloudflare Workers static assets: response headers.
+# Filenames are not content-hashed, so JS/CSS get a short TTL plus
+# stale-while-revalidate instead of being marked immutable.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), interest-cohort=()
+
+/css/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/js/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/sounds/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/videos/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/*.svg
+  Cache-Control: public, max-age=604800
+
+/*.ico
+  Cache-Control: public, max-age=604800
+
+/*.png
+  Cache-Control: public, max-age=604800
