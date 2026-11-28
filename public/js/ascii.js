@@ -5,7 +5,9 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '.ascii-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}' +
+    '.ascii-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none;opacity:0;transition:opacity 1.1s cubic-bezier(.2,.7,.2,1)}' +
+    '#hero.is-lit .ascii-bg{opacity:1}' +
+    '@media (prefers-reduced-motion:reduce){.ascii-bg{transition:none}}' +
     '#hero{transition:background-color .5s ease}' +
     '#hero.ascii-light{background-color:var(--bg);color:var(--fg)}' +
     '#hero.ascii-light::before{background:none}' +
@@ -32,6 +34,14 @@
   var mask = null;                                      // per-cell 0.25..1: quiet behind the text and the art, full strength elsewhere
   var mouse = { x: -99, y: -99, sx: -99, sy: -99, target: 0, s: 0 };
   var ripples = [], onScreen = true, last = 0, raf = 0;
+  var shown = false;                                    // hero copy reveals once the field has painted
+  function revealHero() {
+    if (shown) return;
+    shown = true;
+    hero.classList.add('is-lit');                       // fades the field in, then the copy
+    document.dispatchEvent(new CustomEvent('ascii-ready'));
+    setTimeout(buildMask, 1200);                        // re-measure once the entrance has settled
+  }
 
   // ---------- The ASCII art (pre-rendered once, then blitted every frame) ----------
   var ART_RAW = [
@@ -115,7 +125,7 @@
   function applyTheme() {
     hero.classList.toggle('ascii-light', isLight());
     buildArt();                                         // art colours depend on the theme
-    if (reduce) draw(STATIC_MS);
+    if (reduce) { draw(STATIC_MS); revealHero(); }
   }
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (dark.addEventListener) dark.addEventListener('change', applyTheme);
@@ -126,7 +136,7 @@
   }
 
   // Target box for the art, as fractions of the hero (x0, y0, x1, y1). Tweak these to move or resize it.
-  var BOX = { x0: 0.44, y0: 0.10, x1: 0.97, y1: 0.99 };
+  var BOX = { x0: 0.16, y0: 0.06, x1: 0.84, y1: 0.96 };
   function layoutArt() {
     if (!ART_W) return;                                 // no art supplied: nothing to lay out
     var small = W < 760;
@@ -148,7 +158,7 @@
   function buildMask() {
     mask = new Float32Array(cols * rows);
     var hr = hero.getBoundingClientRect();
-    var els = hero.querySelectorAll('.eyebrow,h1,.sub,.cue');
+    var els = hero.querySelectorAll('.eyebrow,h1,.sub,.hero-actions,.cue');
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
     for (var i = 0; i < els.length; i++) {
       var rg = document.createRange();
@@ -159,7 +169,7 @@
       x0 = Math.min(x0, b.left - hr.left); y0 = Math.min(y0, b.top - hr.top);
       x1 = Math.max(x1, b.right - hr.left); y1 = Math.max(y1, b.bottom - hr.top);
     }
-    var FALL = 140;                                     // px feather around the copy
+    var FALL = 170;                                     // px feather around the copy
     var AFALL = 70;                                     // px feather around the art
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
@@ -167,7 +177,7 @@
         var px = c * CW + CW / 2, py = r * CH + CH / 2;
         if (any) {
           var dx = Math.max(x0 - px, 0, px - x1), dy = Math.max(y0 - py, 0, py - y1);
-          m = 0.25 + 0.75 * smooth(0, FALL, Math.hypot(dx, dy));
+          m = 0.18 + 0.82 * smooth(0, FALL, Math.hypot(dx, dy));
         } else if (W >= 760) {
           m = 0.5 + 0.5 * Math.min(1, Math.max(0, (c / cols - 0.1) / 0.5));
         } else m = 0.6;
@@ -235,7 +245,7 @@
     layoutArt();
     buildMask();
     buildArt();
-    if (reduce) draw(STATIC_MS);
+    if (reduce) { draw(STATIC_MS); revealHero(); }
   }
 
   function field(c, r, t) {                             // slow drifting waves, 0 to 1
@@ -448,7 +458,7 @@
     if (now - last < 33) return;                        // about 30 fps is plenty
     last = now;
     if (!onScreen || document.hidden || !hero.offsetWidth) return;
-    draw(now);
+    draw(now); revealHero();
   }
 
   function pointer(e) {

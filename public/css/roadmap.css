@@ -15,14 +15,14 @@
 .story.roadmap .step {
   position: relative;
   z-index: 1;
-  padding-bottom: 72px;
+  padding-bottom: 56px;
   opacity: 0;
   transform: translateX(var(--from, 40px));
   transition: opacity .7s cubic-bezier(.2, .7, .2, 1),
               transform .8s cubic-bezier(.2, .7, .2, 1);
 }
 
-.story.roadmap .step:last-child { padding-bottom: 130px; }
+.story.roadmap .step:last-child { padding-bottom: 104px; }
 
 .story.roadmap .step.on { opacity: 1; transform: none; }
 
@@ -32,8 +32,8 @@
 
 /* Wide screens: cards alternate left and right of the road */
 @media (min-width: 760px) {
-  .story.roadmap .step { width: calc(50% - 140px); }
-  .story.roadmap .step:last-child { padding-bottom: 150px; }
+  .story.roadmap .step { width: calc(50% - 120px); }
+  .story.roadmap .step:last-child { padding-bottom: 110px; }
   .story.roadmap .step.left  { margin-right: auto; --from: -44px; }
   .story.roadmap .step.right { margin-left: auto;  --from: 44px; }
 }
@@ -110,3 +110,4 @@
   .road .head-ring { animation: none; }
   .story.roadmap .step { transition: none; }
 }
+

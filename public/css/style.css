@@ -150,6 +150,30 @@ header::after {
   pointer-events:none;
 }
 
+.brand {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin-right:14px;
+  font-family:"Instrument Serif","Cormorant Garamond",Georgia,serif;
+  font-style:italic;
+  font-size:23px;
+  line-height:1;
+  letter-spacing:0;
+  color:var(--fg);
+  text-decoration:none;
+  transition:color .3s;
+}
+
+.brand:hover {
+  color:var(--accent-ink);
+}
+
+@media (max-width:420px) {
+  .brand { display:none; }
+}
+
 nav {
   display:flex;
   align-items:center;
@@ -285,7 +309,8 @@ nav a.on::after {
 }
 
 .wrap {
-  max-width:980px;
+  width:100%;
+  max-width:1080px;
   margin:0 auto;
   padding:0 22px;
 }
@@ -347,19 +372,21 @@ h2 {
 }
 
 .words {
-  font-size:clamp(28px,5vw,56px);
-  line-height:1.15;
-  font-weight:700;
-  letter-spacing:-.03em;
+  max-width:52ch;
+  font-size:clamp(18px,1.9vw,22px);
+  line-height:1.55;
+  font-weight:500;
+  letter-spacing:0;
 }
 
+/* unread words stay at body-text contrast; reading them shifts them to full ink */
 .words span {
-  opacity:.18;
-  transition:opacity .4s;
+  color:var(--mute);
+  transition:color .45s cubic-bezier(.2,.7,.2,1);
 }
 
 .words span.on {
-  opacity:1;
+  color:var(--fg);
 }
 
 .edu {
@@ -852,15 +879,6 @@ h2 {
   z-index:1;
 }
 
-/* wide screens: Oreo sits in the empty column opposite the last story card */
-@media (min-width:760px) {
-  .pol {
-    position:absolute;
-    top:6px;
-    left:-470px;      /* last card starts 140px right of centre; this lands the photo ~100px left of centre */
-    margin:0;
-  }
-}
 
 .polaroid {
   position:relative;
@@ -918,25 +936,25 @@ h2 {
 
 
 .intro-photo {
-  margin:0 0 56px;
+  margin:0;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--card);
 }
 
 .intro-photo img {
   display:block;
   width:100%;
   height:auto;
-  aspect-ratio:16/10;
+  aspect-ratio:4/5;
   object-fit:cover;
-  object-position:50% 28%;   /* keeps your face in frame */
+  object-position:50% 32%;   /* keeps your face in frame */
   border-radius:0;
-  border:1px solid var(--line);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1);
 }
 
-@media (max-width:600px) {
-  .intro-photo img {
-    aspect-ratio:4/5;
-    object-position:58% 30%;
-  }
+@media (hover:hover) {
+  .intro-photo:hover img { transform:scale(1.03); }
 }
 
 footer {
@@ -980,8 +998,9 @@ footer {
   .jump span {
     animation:none;
   }
-  .words span {
-    opacity:1;
+  .words span,
+  .words span.on {
+    color:var(--fg);
     transition:none;
   }
 }
@@ -1030,4 +1049,349 @@ footer {
 
 .proj p a:hover {
   color:var(--accent-ink);
+}
+
+/* ==========================================================
+   12) HERO: centred name over the ASCII field
+   ========================================================== */
+.hero.center {
+  position:relative;
+  gap:0;
+}
+
+/* copy sits above the veil, the veil above the ASCII field */
+.hero.center > :not(.ascii-bg) {
+  position:relative;
+  z-index:2;
+}
+
+.hero.center .eyebrow {
+  margin-bottom:clamp(6px,1.4vh,16px);
+}
+
+/* a soft veil of page colour so the field never fights the headline */
+.hero.center::after {
+  content:"";
+  position:absolute;
+  inset:-1px;
+  z-index:1;
+  pointer-events:none;
+  background:radial-gradient(58% 46% at 50% 46%,
+    color-mix(in srgb,var(--bg) 86%,transparent) 0%,
+    color-mix(in srgb,var(--bg) 52%,transparent) 44%,
+    transparent 76%);
+}
+
+#hero.center h1.jump {
+  font-size:clamp(80px,15vw,196px);
+}
+
+.hero.center .sub {
+  margin-top:clamp(10px,2vh,20px);
+  max-width:44ch;
+  font-size:clamp(18px,2vw,24px);
+  line-height:1.5;
+  text-wrap:balance;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:12px;
+  margin-top:clamp(24px,4vh,36px);
+}
+
+.hero.center .hero-actions .btn {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  margin-top:0;
+  padding:0 22px;
+  white-space:nowrap;
+  background:var(--accent-btn);
+  border-color:var(--accent-btn);
+  color:var(--on-accent,#fff);
+}
+
+.hero.center .hero-actions .btn:hover {
+  background:var(--fg);
+  border-color:var(--fg);
+  color:var(--bg);
+}
+
+.hero.center .hero-actions .btn.ghost {
+  background:transparent;
+  border-color:var(--fg);
+  color:var(--fg);
+}
+
+.hero.center .hero-actions .btn.ghost:hover {
+  background:var(--fg);
+  border-color:var(--fg);
+  color:var(--bg);
+}
+
+.hero.center .cue {
+  margin-top:clamp(28px,6vh,58px);
+}
+
+@media (max-width:600px) {
+  #hero.center h1.jump { font-size:clamp(72px,21vw,124px); }
+  .hero.center .sub { max-width:34ch; font-size:clamp(16px,4.4vw,19px); }
+  .hero-actions { gap:10px; }
+  .hero-actions .btn { padding:14px 20px; }
+}
+
+/* entrance: the field fades in first, then the copy rises on the house easing */
+@media (prefers-reduced-motion:no-preference) {
+  :where(.js) .hero.center > :not(.ascii-bg) {
+    opacity:0;
+    transform:translateY(20px);
+    transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  :where(.js) .hero.center.is-lit > :not(.ascii-bg) {
+    opacity:1;
+    transform:none;
+  }
+  :where(.js) .hero.center.is-lit .eyebrow { transition-delay:.18s; }
+  :where(.js) .hero.center.is-lit h1      { transition-delay:.28s; }
+  :where(.js) .hero.center.is-lit .sub    { transition-delay:.44s; }
+  :where(.js) .hero.center.is-lit .hero-actions { transition-delay:.52s; }
+  :where(.js) .hero.center.is-lit .cue    { transition-delay:.66s; }
+}
+
+/* ==========================================================
+   13) HOME: editorial sections
+   ========================================================== */
+.sec-label {
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent-ink);
+}
+
+.sec-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:clamp(20px,4vw,56px);
+  margin-bottom:clamp(36px,6vw,64px);
+}
+
+.sec-head h2 { margin-top:12px; }
+
+.sec-note {
+  max-width:34ch;
+  justify-self:end;
+  padding-bottom:6px;
+  color:var(--mute);
+  font-size:clamp(16px,1.5vw,18px);
+  line-height:1.55;
+  font-weight:500;
+}
+
+.sec-link {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding-bottom:4px;
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  text-decoration:none;
+  color:var(--fg);
+  border-bottom:1px solid var(--line);
+  transition:color .25s,border-color .25s;
+}
+
+.sec-link span { transition:transform .3s cubic-bezier(.2,.7,.2,1); }
+.sec-link:hover { color:var(--accent-ink); border-color:var(--accent-ink); }
+.sec-link:hover span { transform:translateX(4px); }
+
+/* ---------- 01 · About ---------- */
+.intro {
+  display:flex;
+  align-items:center;
+  min-height:calc(100svh - 52px);
+}
+
+.intro-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,.78fr);
+  align-items:center;
+  gap:clamp(32px,5vw,72px);
+  width:100%;
+}
+
+.intro-copy h2 {
+  font-size:clamp(30px,4.6vw,52px);
+  margin:12px 0 22px;
+}
+
+/* ---------- 02 · Story ---------- */
+#about .story { margin-top:8px; }
+/* the roadmap cards get a little more measure than the old 328px column */
+#about .story .step h3 { font-size:clamp(24px,2.6vw,34px); }
+#about .story .step p  { font-size:clamp(16px,1.4vw,18px); line-height:1.6; }
+#about .closing { margin-top:clamp(8px,2vw,20px); }
+#about .story .pol { width:min(210px,60vw); margin-top:28px; }
+
+/* wide screens: the last card moves to the right column and the polaroid
+   takes the empty column opposite it, level with the "Today" card */
+@media (min-width:820px) {
+  .story.roadmap .step:last-child {
+    display:grid;
+    grid-template-columns:calc(50% - 120px) calc(50% - 120px);
+    justify-content:space-between;
+    align-items:start;
+    width:100%;
+    margin-left:0;
+  }
+  .story.roadmap .step:last-child > small,
+  .story.roadmap .step:last-child > h3,
+  .story.roadmap .step:last-child > p { grid-column:2; }
+  .story.roadmap .step:last-child .pol {
+    grid-column:1;
+    grid-row:1 / span 3;
+    justify-self:start;
+    align-self:center;
+    width:210px;
+    margin:0;
+  }
+}
+
+/* ---------- 03 · Selected work ---------- */
+.work {
+  display:grid;
+  align-content:center;
+  min-height:calc(100svh - 52px);
+}
+
+.work-list {
+  list-style:none;
+  padding:0;
+  border-top:1px solid var(--line);
+}
+
+.work-list li { border-bottom:1px solid var(--line); }
+
+.work-list a {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto 24px;
+  align-items:center;
+  gap:clamp(12px,2vw,24px);
+  padding:clamp(18px,2.4vw,26px) 10px;
+  color:var(--fg);
+  text-decoration:none;
+  transition:background-color .3s,padding-left .35s cubic-bezier(.2,.7,.2,1);
+}
+
+.work-list a:hover {
+  background:color-mix(in srgb,var(--fg) 4%,transparent);
+  padding-left:20px;
+}
+
+.w-num,
+.w-year {
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:12px;
+  color:var(--mute);
+  white-space:nowrap;
+}
+
+.w-main {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+
+.w-main strong {
+  font-size:clamp(20px,2.4vw,28px);
+  font-weight:700;
+  letter-spacing:-.03em;
+  line-height:1.15;
+  transition:color .25s;
+}
+
+.w-main span {
+  font-size:14px;
+  font-weight:500;
+  color:var(--mute);
+}
+
+.w-arrow {
+  font-size:18px;
+  color:var(--mute);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),color .25s;
+}
+
+.work-list a:hover .w-main strong { color:var(--accent-ink); }
+.work-list a:hover .w-arrow { transform:translate(4px,-4px); color:var(--accent-ink); }
+
+/* ---------- 04 · Close ---------- */
+.close {
+  display:flex;
+  align-items:center;
+  min-height:calc(100svh - 52px);
+}
+
+.close-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,.9fr);
+  align-items:end;
+  gap:clamp(30px,5vw,80px);
+  width:100%;
+}
+
+.close-title {
+  font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-weight:700;
+  font-size:clamp(56px,9vw,120px);
+  line-height:.95;
+  letter-spacing:-.045em;
+  margin-top:14px;
+}
+
+.close-copy p {
+  max-width:36ch;
+  color:var(--mute);
+  font-size:clamp(17px,1.8vw,20px);
+  line-height:1.5;
+  font-weight:500;
+}
+
+.close-copy .links {
+  justify-content:flex-start;
+  margin-top:26px;
+}
+
+.close-copy .btn[href^="mailto"] {
+  text-transform:uppercase;
+  letter-spacing:.1em;
+}
+
+/* ---------- Tablet & phone ---------- */
+@media (max-width:820px) {
+  .sec-head { grid-template-columns:1fr; align-items:start; gap:14px; }
+  .sec-note { justify-self:start; max-width:46ch; padding-bottom:0; }
+  .intro { display:block; min-height:0; }
+  .intro-grid { grid-template-columns:1fr; gap:36px; }
+  .intro-photo img { object-position:50% 28%; }
+  .close-grid { grid-template-columns:1fr; align-items:start; gap:28px; }
+}
+
+@media (max-width:560px) {
+  .work-list a { grid-template-columns:28px minmax(0,1fr) 20px; }
+  .w-year { display:none; }
+  .w-main strong { font-size:20px; }
+  .w-main span { font-size:13px; }
+  .close-copy .links .btn { flex:1 1 auto; justify-content:center; }
 }

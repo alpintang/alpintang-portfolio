@@ -36,6 +36,7 @@
 	<body>
 		<button class="skip" type="button" onclick="document.getElementById('main').focus()">Skip to content</button>
 		<header>
+			<a class="brand" href="/about" data-p="about">Alpin</a>
 			<nav aria-label="Main">
 				<a href="/about" data-p="about">About</a>
 				<a href="/projects" data-p="projects">Projects</a>
@@ -46,7 +47,7 @@
 
 		<main id="main" tabindex="-1">
 			<div class="page" id="about">
-				<div class="hero left bg" id="hero">
+				<div class="hero center bg" id="hero">
 					<div class="eyebrow">Hello, I’m</div>
 					<h1 class="jump" aria-label="Alpin">
 						<span aria-hidden="true" style="--i:0">A</span>
@@ -55,20 +56,36 @@
 						<span aria-hidden="true" style="--i:3">i</span>
 						<span aria-hidden="true" style="--i:4">n</span>
 					</h1>
-					<p class="sub">Student. Software builder. Curious about how things work.</p>
+					<p class="sub">Started coding at 11. Now I ship real projects.</p>
+					<div class="hero-actions">
+						<a class="btn" href="/projects" data-p="projects">See my work</a>
+						<a class="btn ghost" href="/contact" data-p="contact">Say hello</a>
+					</div>
 					<div class="cue" aria-hidden="true">Scroll ↓</div>
 				</div>
-				<section>
-					<div class="wrap">
-						<figure class="intro-photo rv">
+
+				<section class="intro">
+					<div class="wrap intro-grid">
+						<div class="intro-copy">
+							<p class="sec-label">About</p>
+							<h2>A PC at seven, code at eleven.</h2>
+							<p class="words" id="words">I’m a Chinese-Indonesian born in Pulau Pinang in 2007. I’ve been curious about technology for as long as I can remember. When I was 7, my parents gifted me a PC, and that’s where everything started.</p>
+						</div>
+						<figure class="intro-photo">
 							<img src="/images/hero-portrait.jpg" width="2000" height="1500" alt="A portrait of Alpin" loading="lazy" decoding="async">
 						</figure>
-						<p class="words" id="words">I’m a Chinese-Indonesian born in Pulau Pinang in 2007. I’ve been curious about technology for as long as I can remember. When I was 7, my parents gifted me a PC, and that’s where everything started.</p>
 					</div>
 				</section>
-				<section class="flush">
-					<div class="wrap" style="position:relative">
-						<h2 class="rv">My story.</h2>
+
+				<section>
+					<div class="wrap">
+						<div class="sec-head">
+							<div>
+								<p class="sec-label">Story</p>
+								<h2>My story.</h2>
+							</div>
+							<p class="sec-note">Eight years of self-taught code, a studio contract, and a degree in progress. Here is the short version.</p>
+						</div>
 						<div class="story">
 							<div class="step rv">
 								<small>2018</small>
@@ -89,22 +106,79 @@
 								<small>Today</small>
 								<h3>Now at Multimedia University.</h3>
 								<p>These days I’m balancing coursework, team projects and tools of my own, like CLiCScrape. Outside of code, I love photography and hiking.</p>
-						<div class="pol">
-							<div class="polaroid">
-								<span class="tape t1"></span>
-								<span class="tape t2"></span>
-								<img src="/images/polaroid.jpg" alt="Oreo, a long-haired tabby cat sitting on a tiled floor" loading="lazy" decoding="async">
-								<p>Say hi to Oreo!</p>
+								<div class="pol">
+									<div class="polaroid">
+										<span class="tape t1"></span>
+										<span class="tape t2"></span>
+										<img src="/images/polaroid.jpg" alt="Oreo, a long-haired tabby cat sitting on a tiled floor" loading="lazy" decoding="async">
+										<p>Say hi to Oreo!</p>
+									</div>
+								</div>
 							</div>
 						</div>
-							</div>
-						</div>
-						<p class="rv closing">If you’re working on something and need someone who ships, say hi.</p>
+						<p class="closing">If you’re working on something and need someone who ships, say hi.</p>
 					</div>
 				</section>
-				<section class="edu tight">
+
+				<section class="work">
 					<div class="wrap">
-						<a class="btn first rv" href="/projects" data-p="projects">See my work</a>
+						<div class="sec-head">
+							<div>
+								<p class="sec-label">Work</p>
+								<h2>Selected work.</h2>
+							</div>
+							<a class="sec-link" href="/projects" data-p="projects">All projects <span aria-hidden="true">→</span></a>
+						</div>
+						<ul class="work-list">
+							<li>
+								<a href="https://mysver.se" target="_blank" rel="noopener">
+									<span class="w-num">01</span>
+									<span class="w-main"><strong>MYSverse</strong><span>Roblox games · Contract developer</span></span>
+									<span class="w-year">2022–2025</span>
+									<span class="w-arrow" aria-hidden="true">↗</span>
+								</a>
+							</li>
+							<li>
+								<a href="https://clicscrape.alpintang.xyz" target="_blank" rel="noopener">
+									<span class="w-num">02</span>
+									<span class="w-main"><strong>CLiCScrape</strong><span>Chrome extension · Creator</span></span>
+									<span class="w-year">2026</span>
+									<span class="w-arrow" aria-hidden="true">↗</span>
+								</a>
+							</li>
+							<li>
+								<a href="https://mmusportsmania.xyz/" target="_blank" rel="noopener">
+									<span class="w-num">03</span>
+									<span class="w-main"><strong>MMU SportsMania</strong><span>Event website · Designer &amp; developer</span></span>
+									<span class="w-year">2026</span>
+									<span class="w-arrow" aria-hidden="true">↗</span>
+								</a>
+							</li>
+							<li>
+								<a href="https://github.com/Ex-lted/alpintang-portfolio" target="_blank" rel="noopener">
+									<span class="w-num">04</span>
+									<span class="w-main"><strong>This website</strong><span>Portfolio · Designer &amp; developer</span></span>
+									<span class="w-year">2026</span>
+									<span class="w-arrow" aria-hidden="true">↗</span>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				<section class="close">
+					<div class="wrap close-grid">
+						<div>
+							<p class="sec-label">Contact</p>
+							<h2 class="close-title">Say hi.</h2>
+						</div>
+						<div class="close-copy">
+							<p>Open to projects, internships and good conversations.</p>
+							<div class="links">
+								<a class="btn" href="mailto:mail@alpintang.xyz">Email me</a>
+								<a class="btn ghost" href="https://www.linkedin.com/in/alpintang/" target="_blank" rel="noopener">LinkedIn</a>
+							</div>
+						</div>
 					</div>
 				</section>
 			</div>

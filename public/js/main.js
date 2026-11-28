@@ -1,7 +1,7 @@
 (function () {
   var pages = ['about', 'projects', 'contact'];
   var PATHS = { about: '/about', projects: '/projects', contact: '/contact' };
-  var TITLES = { about: 'About - Alpin', projects: 'Projects - Alpin', contact: 'Contact - Alpin' };
+  var TITLES = { about: 'Alpin | Student & software builder', projects: 'Projects - Alpin', contact: 'Contact - Alpin' };
   var canonEl = document.querySelector('link[rel="canonical"]');
   var SITE = canonEl ? canonEl.getAttribute('href').replace(/\/+$/, '') : '';
   var links = document.querySelectorAll('nav a');
@@ -89,17 +89,11 @@
   wEl.replaceChildren(frag);
 
   var ws = wEl.querySelectorAll('span');
-  var hero = document.getElementById('hero');
   var tick = false;
 
   function upd() {
     tick = false;
     var vh = innerHeight;
-    var y = scrollY;
-    var t = Math.min(y / (vh * 0.8), 1);
-    hero.style.opacity = 1 - t;
-    hero.style.transform = 'scale(' + (1 - t * 0.08) + ') translateY(' + (y * 0.15) + 'px)';
-
     var rect = wEl.getBoundingClientRect();
     var progress = (vh * 0.8 - rect.top) / (rect.height + vh * 0.2);
     progress = Math.max(0, Math.min(1, progress));
@@ -181,6 +175,12 @@
 
   addEventListener('resize', upd);
   show();
+
+  // safety net: never leave the hero copy hidden if the ASCII field fails to start
+  setTimeout(function () {
+    var hero = document.getElementById('hero');
+    if (hero) hero.classList.add('is-lit');
+  }, 1400);
 })();
 
 (function () {
