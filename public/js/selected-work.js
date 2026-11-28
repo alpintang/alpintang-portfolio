@@ -2,8 +2,23 @@
    in js/projects-data.js. Edit that table, not this file. */
 (function () {
   var list = document.querySelector('.work-list');
+  if (!list) return;
+
+  // SELECTED_WORK is the source of truth. If it isn't there (a cached copy of
+  // projects-data.js from before the table existed), build the rows from
+  // PROJECTS rather than leaving the section blank.
   var data = window.SELECTED_WORK;
-  if (!list || !data || !data.length) return;
+  if (!data && window.PROJECTS) {
+    data = window.PROJECTS.map(function (p) {
+      return {
+        title: p.title,
+        meta: [p.kind, p.role].filter(Boolean).join(' \u00b7 '),
+        year: p.year,
+        href: p.href
+      };
+    });
+  }
+  if (!data || !data.length) return;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
