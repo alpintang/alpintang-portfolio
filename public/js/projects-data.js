@@ -95,7 +95,7 @@ window.PROJECTS = [
     linkLabel: 'Visit the site',
     bg: '#cfe0f7',
     ink: '#0b1f4d',
-    image: { src: '/images/msm-web.png', alt: 'Screenshot of the MMU SportsMania website', position: '50% 0%' }
+    image: { src: '/images/msm-web.webp', alt: 'Screenshot of the MMU SportsMania website', position: '50% 0%' }
   },
   {
     title: 'This website',
