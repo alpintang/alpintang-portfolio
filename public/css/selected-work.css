@@ -684,11 +684,24 @@
     --row: 56px;
     --gap: 7px;
     --pile: calc(var(--n, 4) * var(--row) + (var(--n, 4) - 1) * var(--gap));
-    --stage-h: calc(452px + 52px);
+    /* the sheet is as tall as the phone allows, not a fixed 452px */
+    --sheet-h: clamp(300px, 62svh, 436px);
+    /* closed, the stage is exactly the stack: no reserved void above the
+       tabs. Opening a file grows it to hold the sheet. */
+    --stage-h: var(--pile);
     min-height: 0;
   }
 
-  .files-stage { perspective: 1100px; perspective-origin: 50% 30%; }
+  .files-stage {
+    height: var(--pile);
+    perspective: 1100px;
+    perspective-origin: 50% 30%;
+    transition: height .5s var(--ease);
+  }
+
+  .files.is-open .files-stage {
+    height: calc(var(--row) + var(--sp-2) + var(--sheet-h) + var(--sp-2));
+  }
 
   .files-rack {
     left: 0;
@@ -703,7 +716,7 @@
   .file {
     left: 0;
     right: 0;
-    top: calc((var(--stage-h) - var(--pile)) / 2 + var(--i, 0) * (var(--row) + var(--gap)));
+    top: calc(var(--i, 0) * (var(--row) + var(--gap)));
     width: auto;
     height: var(--row);
     transform-origin: 50% 50%;
@@ -714,7 +727,7 @@
   .files.is-in .file { opacity: 1; }
 
   .file.is-open {
-    --my: calc(-1 * ((var(--stage-h) - var(--pile)) / 2 + var(--i, 0) * (var(--row) + var(--gap))));
+    --my: calc(-1 * var(--i, 0) * (var(--row) + var(--gap)));
     --mx: 0deg;
     z-index: 4;
   }
@@ -773,11 +786,11 @@
   .files.is-in .file:hover .file-shadow { transform: translateY(6px); }
 
   .file-body {
-    top: calc(var(--row) + 8px);
+    top: calc(var(--row) + var(--sp-2));
     left: 0;
     right: 0;
     width: auto;
-    height: calc(var(--stage-h) - var(--row) - 12px);
+    height: var(--sheet-h);
     padding: 16px;
     opacity: 0;
     visibility: hidden;
@@ -815,6 +828,11 @@
 
   /* no stage and no swinging cover here, so the heading keeps a normal step */
   #files .sec-head { margin-bottom: var(--sp-6); }
+
+  /* the phone sheet reserves a height only when it can animate open; the
+     accordion lays itself out, so the stage must stay auto even when open */
+  .files-stage,
+  .files.is-open .files-stage { height: auto; }
 
   .files-stage {
     height: auto;

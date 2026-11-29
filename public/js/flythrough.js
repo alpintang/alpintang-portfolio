@@ -784,11 +784,36 @@
         sx = (2 * 0.69 - 1) * tanH * VIEW_DIST;
         sy = (1 - 2 * 0.38) * tanV * VIEW_DIST;
       } else {
-        // Portrait: panel above, copy below. ~88% of the width.
+        // Portrait: panel above, copy below. The panel takes the band that is
+        // actually free above the copy instead of a fixed third of the screen,
+        // so a longer blurb or a shorter visible viewport (a phone's URL bar)
+        // can never push the text up under the panel.
+        var station = stations[i];
+        var text = station ? station.querySelector('.ft-text') : null;
+        var cs = station ? getComputedStyle(station) : null;
+        var padTop = cs ? parseFloat(cs.paddingTop) || 0 : 0;
+        var padBottom = cs ? parseFloat(cs.paddingBottom) || 0 : 0;
+        var copyH = text ? text.offsetHeight : 0;
+        var breathing = Math.max(20, height * 0.04);
+        var topPx = padTop + breathing;
+        var bottomPx = height - padBottom - copyH - breathing;
+
+        if (bottomPx - topPx < height * 0.16) {
+          // nothing left to frame into (very short screen): keep the panel up
+          topPx = height * 0.14;
+          bottomPx = height * 0.56;
+        }
+
+        var mid = (topPx + bottomPx) / 2 / height;
+        var bandH = Math.max(0.12, (bottomPx - topPx) / height);
         var panelW = 0.88 * 2 * VIEW_DIST * tanH;
+        // 0.94: the panel is a tilted plane, so its projected bottom edge sits
+        // a little lower than its height suggests
+        var maxH = bandH * 2 * VIEW_DIST * tanV * 0.94;
+        if (panelW / base > maxH) panelW = maxH * base;
         scale = panelW / PANEL_W;
         sx = 0;
-        sy = (1 - 2 * (aspect < 0.7 ? 0.3 : 0.33)) * tanV * VIEW_DIST;
+        sy = (1 - 2 * mid) * tanV * VIEW_DIST;
       }
 
       var group = panels[i].group;
@@ -1132,17 +1157,32 @@
   }
 
   var resizeRaf = 0;
-  addEventListener('resize', function () {
+  function queueResize() {
     if (!built || resizeRaf) return;
     resizeRaf = requestAnimationFrame(function () {
       resizeRaf = 0;
       resize();
     });
-  });
+  }
+
+  addEventListener('resize', queueResize);
   addEventListener('orientationchange', function () {
     if (!built) return;
     setTimeout(resize, 260);
   });
+
+  /* On phones the visible viewport changes as the URL bar hides or shows, and
+     some browsers only report that here. Without this the copy can sit framed
+     for the previous height until the page is reloaded. */
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', queueResize);
+  }
+
+  /* Web fonts change the copy's height after the first frame, so reframe once
+     they land instead of waiting for a manual refresh. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { if (built) queueResize(); });
+  }
 
   addEventListener('load', function () { if (built) measure(false); });
 

@@ -607,9 +607,7 @@
   }, { rootMargin: '300px 0px' });
   nearIO.observe(root);
 
-  var inIO = new IntersectionObserver(function (entries) {
-    if (!entries[0].isIntersecting) return;
-    inIO.disconnect();
+  function reveal() {
     build();
     if (reduceMQ.matches) { root.classList.add('is-in', 'is-live'); return; }
     requestAnimationFrame(function () {
@@ -617,8 +615,25 @@
       clearTimeout(liveT);
       liveT = setTimeout(function () { root.classList.add('is-live'); }, 1500);
     });
+  }
+
+  var inIO = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    inIO.disconnect();
+    reveal();
   }, { threshold: 0.16, rootMargin: '0px 0px -8% 0px' });
   inIO.observe(root);
+
+  /* Safety net: some mobile browsers deliver the first intersection callback
+     late, which left the rack invisible until a reload. If the section is on
+     screen by the time the page has loaded, show it now. */
+  addEventListener('load', function () {
+    if (root.classList.contains('is-in')) return;
+    var box = root.getBoundingClientRect();
+    if (box.top >= innerHeight || box.bottom <= 0) return;
+    inIO.disconnect();
+    reveal();
+  });
 
   onMQ(reduceMQ, function (event) {
     if (!event.matches) return;

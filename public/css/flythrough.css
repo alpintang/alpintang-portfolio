@@ -447,7 +447,9 @@
     padding-bottom: calc(84px + var(--safe-b));
   }
 
-  .ft.is-live .ft-title { font-size: clamp(24px, 5.4vh, 42px); }
+  /* vh alone would swell the title on a phone whose visible height shrinks
+     with the URL bar; the width term keeps it steady */
+  .ft.is-live .ft-title { font-size: clamp(24px, min(5.4vh, 7.4vw), 42px); }
 
   .ft.is-live .ft-blurb {
     margin-top: 8px;
