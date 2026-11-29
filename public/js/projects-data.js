@@ -103,7 +103,7 @@ window.PROJECTS = [
     year: '2026',
     blurb: 'Plain HTML, CSS and JavaScript: an interactive ASCII header, a road drawn by scroll, and this flythrough. No framework, no build step.',
     tags: ['HTML', 'CSS', 'JavaScript', 'Three.js'],
-    links: [{ label: 'View on GitHub', href: 'https://github.com/Ex-lted/alpintang-portfolio' }],
+    links: [{ label: 'View on GitHub', href: 'https://github.com/alpintang/alpintang-portfolio' }],
     media: [{
       src: '/images/work/work-portfolio.webp',
       alt: 'The About page of this portfolio, with the ASCII name field in the hero.',
