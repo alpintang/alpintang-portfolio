@@ -329,6 +329,7 @@
     entry.cover.setAttribute('aria-expanded', 'true');
     entry.page.removeAttribute('inert');
     loadMedia(entry);
+    if (window.glitchText) window.glitchText(entry.page);
 
     requestAnimationFrame(function () {
       if (!entry.page.contains(document.activeElement)) {
@@ -612,6 +613,7 @@
     if (reduceMQ.matches) { root.classList.add('is-in', 'is-live'); return; }
     requestAnimationFrame(function () {
       root.classList.add('is-in');
+      if (window.glitchText) window.glitchText(root);
       clearTimeout(liveT);
       liveT = setTimeout(function () { root.classList.add('is-live'); }, 1500);
     });

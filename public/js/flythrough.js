@@ -267,6 +267,7 @@
     for (var i = 0; i < stations.length; i++) {
       stations[i].classList.toggle('on', i === index);
     }
+    if (window.glitchText && stations[index]) window.glitchText(stations[index]);
     for (var k = 0; k < ticks.length; k++) {
       var on = k === index;
       ticks[k].tabIndex = on ? 0 : -1;

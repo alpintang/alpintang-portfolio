@@ -7,6 +7,10 @@
   var links = document.querySelectorAll('nav a');
   var focusOnSwap = false;
 
+  function glitch(el) {
+    if (el && window.glitchText) window.glitchText(el);
+  }
+
   function markNav(id) {
     links.forEach(function (link) {
       var on = link.dataset.p === id;
@@ -84,6 +88,7 @@
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         entry.target.classList.add('in');
+        glitch(entry.target);
         io.unobserve(entry.target);
       }
     });
@@ -214,7 +219,10 @@
   // safety net: never leave the hero copy hidden if the ASCII field fails to start
   setTimeout(function () {
     var hero = document.getElementById('hero');
-    if (hero) hero.classList.add('is-lit');
+    if (hero && !hero.classList.contains('is-lit')) {
+      hero.classList.add('is-lit');
+      glitch(hero);
+    }
   }, 1400);
 })();
 

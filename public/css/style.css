@@ -309,7 +309,17 @@ nav a.on::after {
 
 .page.active {
   display:block;
+}
+
+/* the contact page keeps its plain fade-in; the other pages reveal their copy
+   with the text glitch instead */
+#contact.active {
   animation:pg .5s cubic-bezier(.2,.7,.2,1);
+}
+
+@keyframes pg {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:none; }
 }
 
 .page.leaving {
@@ -317,11 +327,6 @@ nav a.on::after {
   opacity:0;
   transform:translateY(-16px);
   transition:opacity .3s ease,transform .3s ease;
-}
-
-@keyframes pg {
-  from { opacity:0; transform:translateY(12px); }
-  to   { opacity:1; transform:none; }
 }
 
 .wrap {
@@ -660,10 +665,7 @@ h2 {
 }
 
 .proj.rv {
-  transition:
-    opacity 1s cubic-bezier(.2,.7,.2,1),
-    transform .7s cubic-bezier(.2,.7,.2,1),
-    border-color .3s ease;
+  transition:border-color .3s ease;
 }
 
 @media (hover:hover) {
@@ -976,20 +978,15 @@ footer {
 /* ==========================================================
    8) SCROLL REVEAL
    ========================================================== */
+/* the reveal itself is the text glitch (js/text-glitch.js): the block is held
+   back until it is in view, then it scrambles in instead of fading */
 :where(.js) .rv {
   opacity:0;
-  transform:translateY(20px);
-  transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);
 }
 
 :where(.js) .rv.in {
   opacity:1;
-  transform:none;
 }
-
-.d1 { transition-delay:.1s; }
-.d2 { transition-delay:.2s; }
-.d3 { transition-delay:.3s; }
 
 /* ==========================================================
    9) REDUCED MOTION
@@ -1156,22 +1153,15 @@ footer {
   .hero-actions .btn { padding:var(--sp-4) var(--sp-5); }
 }
 
-/* entrance: the field fades in first, then the copy rises on the house easing */
+/* entrance: the copy waits for the field to paint, then scrambles in as
+   randomised letters (js/text-glitch.js) rather than fading up */
 @media (prefers-reduced-motion:no-preference) {
-  :where(.js) .hero.center > :not(.ascii-bg) {
+  :where(.js) .hero.center:not(.is-lit) > :not(.ascii-bg) {
     opacity:0;
-    transform:translateY(20px);
-    transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);
   }
   :where(.js) .hero.center.is-lit > :not(.ascii-bg) {
     opacity:1;
-    transform:none;
   }
-  :where(.js) .hero.center.is-lit .eyebrow { transition-delay:.18s; }
-  :where(.js) .hero.center.is-lit h1      { transition-delay:.28s; }
-  :where(.js) .hero.center.is-lit .sub    { transition-delay:.44s; }
-  :where(.js) .hero.center.is-lit .hero-actions { transition-delay:.52s; }
-  :where(.js) .hero.center.is-lit .cue    { transition-delay:.66s; }
 }
 
 /* ==========================================================

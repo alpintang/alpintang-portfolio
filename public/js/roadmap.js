@@ -132,6 +132,7 @@
     revealed[i] = true;
     steps[i].classList.add('on');
     stops[i].classList.add('on');
+    if (window.glitchText) window.glitchText(steps[i]);
     document.dispatchEvent(new CustomEvent('story-step', { detail: i }));
   }
 

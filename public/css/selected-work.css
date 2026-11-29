@@ -95,23 +95,22 @@
   --oz: 0px;
   --lift: 0px;
   --push: 0px;
-  --rise: 24px;
+  --rise: 0px;
   --fry: 0deg;
   --sc: .82;
   transform:
     translate3d(calc(var(--ox) + var(--push)), calc(var(--oy) + var(--lift) + var(--rise)), var(--oz))
     rotateY(var(--fry))
     scale(var(--sc));
-  opacity: 0;
-  transition:
-    transform .74s var(--ease),
-    opacity .42s var(--ease);
+  opacity: 1;
+  transition: transform .74s var(--ease);
   outline: none;
 }
 
 .files.is-in .file {
   --rise: 0px;
   opacity: 1;
+  /* the rack's text scrambles in from js/text-glitch.js */
 }
 
 /* stagger only while the entrance is playing */

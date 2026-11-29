@@ -268,9 +268,9 @@
   padding: calc(var(--header-h) + var(--safe-t) + 18px) max(var(--pad-x), var(--safe-r)) calc(96px + var(--safe-b)) max(var(--pad-x), var(--safe-l));
   border: 0;
   opacity: 0;
-  transform: translateY(14px);
   pointer-events: none;
-  transition: opacity .55s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1);
+  /* the station's copy scrambles in from js/text-glitch.js */
+  transition: none;
 }
 
 /* a soft wash of page colour under the copy, so it never fights the scene */
@@ -289,7 +289,6 @@
 
 .ft.is-live .ft-station.on {
   opacity: 1;
-  transform: none;
   pointer-events: auto;
 }
 
