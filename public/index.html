@@ -40,8 +40,9 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="/css/style.css">
+		<link rel="stylesheet" href="/css/selected-work.css">
 		<link rel="stylesheet" href="/css/roadmap.css">
-		<link rel="stylesheet" href="/css/projects-stack.css">
+		<link rel="stylesheet" href="/css/flythrough.css">
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
@@ -126,20 +127,22 @@
 								</div>
 							</div>
 						</div>
-						<p class="closing">If you’re working on something and need someone who ships, say hi.</p>
 					</div>
 				</section>
 
-				<section class="work">
+				<section class="files" id="files" aria-labelledby="files-title">
 					<div class="wrap">
 						<div class="sec-head">
 							<div>
 								<p class="sec-label">Work</p>
-								<h2>Selected work.</h2>
+								<h2 id="files-title">Selected work.</h2>
 							</div>
-							<a class="sec-link" href="/projects" data-p="projects">All projects <span aria-hidden="true">→</span></a>
+							<p class="sec-note">Selected work of mine.</p>
 						</div>
-						<ul class="work-list"></ul>
+						<div class="files-stage">
+							<ul class="files-rack" aria-label="Selected project files"></ul>
+						</div>
+						<p class="files-more"><a class="sec-link" href="/projects" data-p="projects">View all projects <span aria-hidden="true">→</span></a></p>
 					</div>
 				</section>
 
@@ -161,7 +164,7 @@
 			</div>
 
 			<div class="page" id="projects">
-				<section class="stack" id="stack" aria-label="Projects"></section>
+				<section class="ft" id="stack" aria-label="Projects"></section>
 				<noscript><p style="padding:48px 22px;text-align:center">Projects need JavaScript to load.</p></noscript>
 			</div>
 
@@ -186,6 +189,6 @@
 		<script src="/js/vendor/ScrollTrigger.min.js"></script>
 		<script src="/js/projects-data.js"></script>
 		<script src="/js/selected-work.js"></script>
-		<script src="/js/projects-stack.js"></script>
+		<script src="/js/flythrough.js"></script>
 	</body>
 </html>

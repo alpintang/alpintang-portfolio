@@ -165,6 +165,8 @@
     });
     tb.textContent = shown === 'dark' ? '☀︎' : '☾';
     tb.setAttribute('aria-label', shown === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    // canvases (the projects flythrough) repaint their own surfaces from these tokens
+    document.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: shown } }));
   }
 
   tb.addEventListener('click', function () {

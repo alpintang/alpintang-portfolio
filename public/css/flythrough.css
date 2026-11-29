@@ -1,0 +1,492 @@
+/* ==========================================================
+   Projects page: the flythrough's copy, progress nav and fallback.
+
+   Default (no JS, or reduced motion / no WebGL) = a plain stacked list of
+   the same stations, built by js/flythrough.js from js/projects-data.js.
+   .is-live (added only when the 3D scene is running) turns that list into a
+   sticky full-viewport stage with the panels in WebGL and this copy laid
+   over it. Everything here uses the site's tokens from style.css.
+   ========================================================== */
+
+.ft {
+  --pad-x: clamp(22px, 5.6vw, 92px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --col: clamp(300px, 33vw, 460px);      /* copy column on wide screens */
+  --nav-h: 46px;
+  position: relative;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.ft .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- the list (default, and the fallback) ---------- */
+.ft-track { position: relative; }
+
+.ft-stage { position: relative; }
+
+.ft-canvas { display: none; }
+
+.ft-nav { display: none; }
+
+.ft-copy {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 96px) 22px;
+}
+
+.ft-station {
+  padding: 0 0 clamp(48px, 7vw, 76px);
+}
+
+.ft-station + .ft-station {
+  padding-top: clamp(44px, 7vw, 72px);
+  border-top: 1px solid var(--line);
+}
+
+.ft-station:last-child { padding-bottom: 0; }
+
+.ft-figure {
+  margin: 0 0 clamp(24px, 3.6vw, 36px);
+  max-width: 820px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.ft-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ft-text { max-width: 620px; }
+
+/* ---------- shared type ---------- */
+.ft-kicker {
+  display: flex;
+  gap: .9em;
+  align-items: baseline;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.ft-kicker b {
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+.ft-title {
+  margin: 12px 0 0;
+  font-size: clamp(30px, 4.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -.038em;
+  line-height: 1.03;
+  color: var(--fg);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.ft-blurb {
+  margin: 14px 0 0;
+  max-width: 36ch;
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.ft-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: clamp(20px, 2.6vw, 30px);
+}
+
+.ft-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 30px;
+  margin: 0;
+}
+
+.ft-meta dt {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.ft-meta dd {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.ft-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-tags li {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.ft-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+
+.ft-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  min-height: 44px;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg);
+  transition: color .25s, border-color .25s;
+}
+
+.ft-link span {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+
+.ft-link:hover {
+  color: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+
+.ft-link:hover span { transform: translate(3px, -3px); }
+
+/* ==========================================================
+   Live: sticky stage, copy over the canvas, progress nav
+   ========================================================== */
+.ft.is-live {
+  background: var(--bg);
+}
+
+/* The stage is full-bleed: the section starts at the top of the viewport and
+   the header floats over the scene, so the very first pixel of scroll flies
+   the camera instead of first sliding the stage up under the header. */
+.page#projects {
+  margin-top: calc(-1 * var(--header-h));
+}
+
+/* the stacked list keeps its clearance below the header */
+.ft:not(.is-live) .ft-copy {
+  padding-top: calc(clamp(56px, 8vw, 96px) + var(--header-h));
+}
+
+.ft.is-live .ft-track {
+  height: calc(var(--n, 4) * 120vh);
+  height: calc(var(--n, 4) * 120svh);
+}
+
+.ft.is-live .ft-stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.ft.is-live .ft-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ft.is-live .ft-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.ft.is-live .ft-station {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(var(--header-h) + var(--safe-t) + 18px) max(var(--pad-x), var(--safe-r)) calc(96px + var(--safe-b)) max(var(--pad-x), var(--safe-l));
+  border: 0;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity .55s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+
+/* a soft wash of page colour under the copy, so it never fights the scene */
+.ft.is-live .ft-station::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--bg) 80%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 58%, transparent) 30%,
+    color-mix(in srgb, var(--bg) 18%, transparent) 48%,
+    transparent 62%);
+}
+
+.ft.is-live .ft-station.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.ft.is-live .ft-figure {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+.ft.is-live .ft-text {
+  width: 100%;
+  max-width: var(--col);
+}
+
+.ft.is-live .ft-title {
+  margin-top: 14px;
+  font-size: clamp(30px, 3.9vw, 58px);
+}
+
+.ft.is-live .ft-blurb {
+  margin-top: 16px;
+  max-width: 34ch;
+  font-size: clamp(15px, 1.25vw, 18px);
+}
+
+.ft.is-live .ft-foot {
+  margin-top: clamp(22px, 2.6vh, 34px);
+}
+
+/* ---------- progress nav: numbered ticks, clickable, keyboard friendly ---------- */
+.ft.is-live .ft-nav {
+  position: absolute;
+  left: max(var(--pad-x), var(--safe-l));
+  bottom: calc(26px + var(--safe-b));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: min(204px, 42vw);
+}
+
+.ft-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-ticks li { display: block; }
+
+.ft-ticks button {
+  position: relative;
+  display: block;
+  min-width: 34px;
+  min-height: 40px;
+  padding: 8px 6px 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  line-height: 1;
+  text-align: left;
+  color: var(--mute);
+  cursor: pointer;
+  transition: color .25s;
+}
+
+.ft-ticks button:hover { color: var(--fg); }
+
+.ft-ticks button[aria-current="true"] {
+  color: var(--fg);
+}
+
+.ft-ticks button[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  width: 4px;
+  height: 4px;
+  background: var(--accent-ink);
+}
+
+.ft-bar {
+  display: block;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ft-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent-ink);
+  transform: scaleX(var(--ft-p, 0));
+  transform-origin: 0 50%;
+}
+
+/* ==========================================================
+   Narrow viewports: the panel sits above the copy (the scene frames it
+   there too; see framing() in js/flythrough.js)
+   ========================================================== */
+@media (max-aspect-ratio: 21/20) {
+  .ft.is-live .ft-station {
+    justify-content: flex-end;
+    padding: calc(var(--header-h) + var(--safe-t)) max(var(--pad-x), var(--safe-r)) calc(92px + var(--safe-b)) max(var(--pad-x), var(--safe-l));
+  }
+
+  .ft.is-live .ft-station::before {
+    background: linear-gradient(0deg,
+      var(--bg) 26%,
+      color-mix(in srgb, var(--bg) 72%, transparent) 50%,
+      transparent 78%);
+  }
+
+  .ft.is-live .ft-text { max-width: none; }
+
+  .ft.is-live .ft-title { font-size: clamp(26px, 7.4vw, 38px); }
+
+  .ft.is-live .ft-blurb {
+    margin-top: 10px;
+    max-width: 44ch;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .ft.is-live .ft-foot {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .ft.is-live .ft-nav {
+    left: max(var(--pad-x), var(--safe-l));
+    right: max(var(--pad-x), var(--safe-r));
+    bottom: calc(18px + var(--safe-b));
+    width: auto;
+  }
+}
+
+/* short screens: keep the copy above the nav */
+@media (max-height: 720px) {
+  .ft.is-live .ft-station {
+    padding-top: calc(var(--header-h) + var(--safe-t) + 6px);
+    padding-bottom: calc(84px + var(--safe-b));
+  }
+
+  .ft.is-live .ft-title { font-size: clamp(24px, 5.4vh, 42px); }
+
+  .ft.is-live .ft-blurb {
+    margin-top: 8px;
+    max-width: 40ch;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .ft.is-live .ft-foot { gap: 8px; margin-top: 12px; }
+  .ft.is-live .ft-tags li { padding: 4px 8px; font-size: 10px; }
+  .ft.is-live .ft-meta dd { font-size: 13px; }
+  .ft.is-live .ft-link { min-height: 38px; font-size: 11px; }
+}
+
+@media (max-height: 470px) {
+  .ft.is-live .ft-kicker,
+  .ft.is-live .ft-tags { display: none; }
+  .ft.is-live .ft-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ft.is-live .ft-nav { bottom: calc(10px + var(--safe-b)); }
+  .ft.is-live .ft-ticks button { min-height: 34px; padding: 6px 6px 8px; }
+}
+
+/* ---------- fallback list on phones ---------- */
+@media (max-width: 560px) {
+  .ft-copy { padding-left: 18px; padding-right: 18px; }
+  .ft-title { font-size: clamp(27px, 8.2vw, 38px); }
+  .ft-blurb { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft.is-live .ft-station,
+  .ft-link,
+  .ft-link span,
+  .ft-ticks button {
+    transition: none;
+  }
+}

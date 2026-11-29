@@ -1,0 +1,936 @@
+/* ==========================================================
+   Selected work: selected projects as files in a rack.
+
+   Pure CSS 3D (perspective + preserve-3d). Each .file is a folder: a cover
+   hinged at its spine, a page behind it, real paper edges. Opening pulls the
+   file forward, swings the cover and fades the page's contents in.
+
+   Motion only ever touches transform and opacity, so the section never
+   reflows and the page scroll never shifts.
+   ========================================================== */
+
+.files {
+  min-height: 90vh;
+  padding: clamp(var(--sp-12), 5.5vw, 68px) 0;
+  padding: round(nearest, clamp(var(--sp-12), 5.5vw, 68px), 4px) 0;
+  /* the halo behind each file reaches past the rack: clip the sides, never
+     the top or bottom, and keep the stage's 3D context intact */
+  overflow-x: clip;
+  --paper: color-mix(in srgb, var(--card) 88%, #fff 12%);
+  --paper-2: color-mix(in srgb, var(--card) 88%, var(--fg) 3%);
+  --edge: color-mix(in srgb, var(--card) 74%, var(--fg) 26%);
+  --ink-soft: color-mix(in srgb, var(--fg) 24%, transparent);
+  --shadow: rgba(0, 0, 0, .34);
+  --h: clamp(392px, 48vh, 440px);
+  --w: calc(var(--h) * .744);
+  --tabh: 26px;
+  --tabw: 150px;
+  --fh: calc(var(--h) + var(--tabh));
+  --step: calc(var(--w) * .49);
+  --depth: 5px;
+  /* the stage keeps room above the rack for the opened cover, which swings
+     toward the camera and grows past the page's top edge */
+  --stage-h: calc(var(--fh) + var(--sp-6));
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* no gap: the heading's own margin-bottom sets the rhythm, like every
+   other section, and the link owns the space above it */
+.files .wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the stage carries the air for the opened cover, so the heading can sit
+   right on top of the rack instead of leaving a second gap under the title */
+#files .sec-head { margin-bottom: var(--sp-2); }
+
+.files-more {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-9);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .files { --shadow: rgba(0, 0, 0, .58); }
+}
+
+:root[data-theme="dark"] .files { --shadow: rgba(0, 0, 0, .58); }
+
+/* ---------- stage & rack ---------- */
+
+.files-stage {
+  position: relative;
+  height: var(--stage-h);
+  perspective: 1500px;
+  perspective-origin: 50% 34%;
+  transform-style: preserve-3d;
+}
+
+.files-rack {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc((var(--n, 4) - 1) * var(--step) + var(--w));
+  height: var(--fh);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transform: translateX(-50%) rotateX(calc(3deg + var(--tx, 0deg))) rotateY(calc(-13deg + var(--ty, 0deg)));
+}
+
+/* ---------- one file ---------- */
+
+.file {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i, 0) * var(--step));
+  width: var(--w);
+  height: var(--fh);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  --ox: 0px;
+  --oy: 0px;
+  --oz: 0px;
+  --lift: 0px;
+  --push: 0px;
+  --rise: 24px;
+  --fry: 0deg;
+  --sc: .82;
+  transform:
+    translate3d(calc(var(--ox) + var(--push)), calc(var(--oy) + var(--lift) + var(--rise)), var(--oz))
+    rotateY(var(--fry))
+    scale(var(--sc));
+  opacity: 0;
+  transition:
+    transform .74s var(--ease),
+    opacity .42s var(--ease);
+  outline: none;
+}
+
+.files.is-in .file {
+  --rise: 0px;
+  opacity: 1;
+}
+
+/* stagger only while the entrance is playing */
+.files.is-in:not(.is-live) .file {
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* contact shadow: a soft ellipse lying on the shelf under the file */
+.file-shadow {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 0;
+  height: 46px;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg) translateZ(1px);
+  background: radial-gradient(50% 50% at 50% 50%, var(--shadow), transparent 70%);
+  opacity: .9;
+  transition: opacity .5s var(--ease), transform .6s var(--ease);
+  pointer-events: none;
+}
+
+.files.is-in .file:hover .file-shadow,
+.files.is-in .file.is-hov .file-shadow {
+  opacity: 1;
+  transform: rotateX(90deg) translateZ(1px) scale(.88);
+}
+
+/* ---------- the cover (the button), hinged at the spine ---------- */
+
+.file-cover {
+  position: absolute;
+  left: 0;
+  top: var(--tabh);
+  width: var(--w);
+  height: var(--h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transform: translateZ(4px) rotateY(var(--cover, 0deg));
+  transition: transform .66s var(--ease) .04s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cover-out,
+.cover-in {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 2px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cover-out {
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(166deg,
+      color-mix(in srgb, var(--paper) 88%, #fff 12%) 0%,
+      var(--paper) 46%,
+      var(--paper-2) 100%);
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, #fff 38%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--fg) 8%, transparent);
+  transform: translateZ(2px);
+}
+
+/* the inside of the cover, seen once it swings past 90 degrees */
+.cover-in {
+  background:
+    linear-gradient(196deg,
+      color-mix(in srgb, var(--paper) 86%, #fff 14%) 0%,
+      var(--paper) 54%,
+      var(--paper-2) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 1px 1px 0 color-mix(in srgb, #fff 30%, transparent),
+    inset 26px 0 40px -32px var(--shadow);
+  transform: rotateY(180deg) translateZ(2px);
+}
+
+/* the fold: a soft darkening down the spine side of the front cover */
+.cover-out::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--fg) 9%, transparent) 0%,
+    transparent 9%);
+  pointer-events: none;
+}
+
+/* fore-edge highlight on the cover */
+.cover-out::after {
+  content: "";
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, #fff 70%, transparent) 22%, color-mix(in srgb, #fff 70%, transparent) 78%, transparent);
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* big index on the visible strip of the closed cover */
+.cover-face {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-6) 0 var(--sp-6) var(--sp-5);
+  pointer-events: none;
+  text-align: left;
+}
+
+.cover-num {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(28px, 3.4vw, 38px);
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--ink-soft);
+}
+
+.cover-kind {
+  max-width: 84px;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  line-height: 1.4;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--mute) 78%, transparent);
+}
+
+/* the tab, sitting above the cover's top edge */
+.file-tab {
+  position: absolute;
+  left: -1px;
+  bottom: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: var(--tabw);
+  height: var(--tabh);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  white-space: nowrap;
+}
+
+.file-no {
+  flex: 0 0 auto;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: var(--accent-ink);
+}
+
+.file-nm {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+}
+
+.file-cover:focus-visible {
+  outline: none;
+}
+
+.file-cover:focus-visible .cover-out {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+.file-cover:focus-visible .file-tab {
+  border-color: var(--accent-ink);
+  border-bottom: 0;
+}
+
+/* ---------- paper thickness (right fore-edge, top edge, spine) ---------- */
+
+.file::before,
+.file::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--edge), color-mix(in srgb, var(--edge) 72%, #000 28%));
+}
+
+/* right fore-edge of the page stack */
+.file::after {
+  top: var(--tabh);
+  left: calc(var(--w) - var(--depth));
+  width: var(--depth);
+  height: var(--h);
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+}
+
+/* top edge */
+.file::before {
+  top: var(--tabh);
+  left: 0;
+  width: var(--w);
+  height: var(--depth);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--edge) 76%, #fff 24%), var(--edge));
+}
+
+.file-spine {
+  position: absolute;
+  top: var(--tabh);
+  left: 0;
+  width: var(--depth);
+  height: var(--h);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+  background: linear-gradient(180deg, var(--edge), color-mix(in srgb, var(--edge) 70%, #000 30%));
+  pointer-events: none;
+}
+
+/* ---------- the page inside ---------- */
+
+/* soft ambient light behind the open file, so it lifts off the page */
+.file-halo {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: -8%;
+  bottom: -10%;
+  background: radial-gradient(58% 52% at 52% 46%, color-mix(in srgb, var(--fg) 12%, transparent), transparent 72%);
+  opacity: 0;
+  transform: translateZ(-60px);
+  transition: opacity .55s var(--ease);
+  pointer-events: none;
+}
+
+.file.is-open .file-halo { opacity: 1; }
+
+.file-body {
+  position: absolute;
+  left: 0;
+  top: var(--tabh);
+  width: var(--w);
+  height: var(--h);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  transform: translateZ(0);
+}
+
+.file-body:focus { outline: none; }
+
+.file-body > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .32s var(--ease), transform .5s var(--ease);
+}
+
+.file.is-open .file-body > * {
+  opacity: 1;
+  transform: none;
+}
+
+.file.is-open .file-close { transition-delay: .3s; }
+.file.is-open .file-media { transition-delay: .34s; }
+.file.is-open .file-foot { transition-delay: .5s; }
+
+.file-copy > * {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .3s var(--ease), transform .44s var(--ease);
+}
+
+.file.is-open .file-copy > * { opacity: 1; transform: none; }
+.file.is-open .file-copy > *:nth-child(1) { transition-delay: .38s; }
+.file.is-open .file-copy > *:nth-child(2) { transition-delay: .42s; }
+.file.is-open .file-copy > *:nth-child(3) { transition-delay: .46s; }
+.file.is-open .file-copy > *:nth-child(4) { transition-delay: .48s; }
+.file.is-open .file-copy > *:nth-child(5) { transition-delay: .52s; }
+
+.file-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--mute);
+  cursor: pointer;
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+
+.file-close:hover { color: var(--fg); background: var(--paper-2); border-color: var(--line); }
+.file-close svg { width: 13px; height: 13px; display: block; }
+
+.file-media {
+  flex: 0 0 auto;
+  margin: 0;
+  aspect-ratio: 1.9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  background: var(--paper-2);
+}
+
+.file-media img,
+.file-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 0;
+}
+
+.file-kicker {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.file-title {
+  font-size: clamp(20px, 1.7vw, 23px);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.08;
+}
+
+.file-meta {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  color: color-mix(in srgb, var(--mute) 88%, transparent);
+}
+
+.file-blurb {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.file-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-tags li {
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.file-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: auto;
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--line);
+}
+
+.file-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+/* the page is a fixed-height sheet and the foot has one row to spend, so two
+   or more buttons tighten up a step rather than adding a second row */
+.file-foot:has(.file-links a + a) .file-links {
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.file-foot:has(.file-links a + a) .file-links a {
+  font-size: 9.5px;
+  letter-spacing: .06em;
+}
+
+.file-links a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--line);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  transition: color .2s, border-color .2s;
+}
+
+/* the first link is the main one; any others sit quieter beside it */
+.file-links a + a { color: var(--mute); }
+
+.file-links a span { transition: transform .3s var(--ease); }
+.file-links a:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+.file-links a:hover span { transform: translate(2px, -2px); }
+
+.file-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--mute);
+}
+
+.file-nav button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background-color .2s;
+}
+
+.file-nav button:hover { color: var(--fg); border-color: var(--line); background: var(--paper-2); }
+.file-nav button svg { width: 12px; height: 12px; display: block; }
+
+.file-count {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+/* ---------- open ---------- */
+
+.file.is-open {
+  /* centre the whole spread (page + the cover standing open to its left) */
+  --ox: calc(((var(--n, 4) - 1) * var(--step) - 2 * var(--i, 0) * var(--step)) / 2 + var(--w) * .5);
+  /* the opened cover swings toward the camera and grows past the page's top
+     edge, so the spread settles a step lower than the closed rack */
+  --oy: calc((var(--fh) - var(--stage-h)) / 2 + var(--sp-12));
+  --oz: 150px;
+  --fry: 13deg;
+  --sc: 1;
+  --lift: 0px;
+  --push: 0px;
+  opacity: 1;
+}
+
+.file.is-open .file-cover {
+  --cover: -118deg;
+  transition-delay: .14s;
+}
+
+.files.is-open .file:not(.is-open) {
+  --oz: -70px;
+  opacity: .26;
+  pointer-events: none;
+}
+
+.file.is-moving { will-change: transform; }
+
+/* a resize recomputes the open file's offsets; do not animate the catch-up */
+.files.is-resizing .file,
+.files.is-resizing .file-cover,
+.files.is-resizing .file-body {
+  transition: none !important;
+}
+
+/* ---------- hover (fine pointers only, and only when nothing is open) ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .files.is-live:not(.is-open) .file:hover,
+  .files.is-live:not(.is-open) .file.is-hov {
+    --lift: -10px;
+    --oz: 44px;
+    --sc: .85;
+  }
+
+  .files.is-live:not(.is-open) .file:hover ~ .file,
+  .files.is-live:not(.is-open) .file.is-hov ~ .file {
+    --push: 12px;
+  }
+
+  .files.is-live:not(.is-open) .file:has(~ .file:hover),
+  .files.is-live:not(.is-open) .file:has(~ .file.is-hov) {
+    --push: -10px;
+  }
+}
+
+/* the stage is the pointer target now, so it carries the cursor */
+.files.is-pointing .files-stage { cursor: pointer; }
+
+/* shorter or narrower screens: tighten the page so the copy always fits */
+@media (max-width: 1180px), (max-height: 800px) {
+  .file-body { padding: 15px; gap: 8px; }
+  .file-media { aspect-ratio: 2.15; }
+  .file-kicker { font-size: 9px; }
+  .file-title { font-size: 19px; }
+  .file-meta { font-size: 9px; }
+  .file-blurb { font-size: 11.8px; line-height: 1.45; }
+  .file-tags li { font-size: 8.5px; padding: 2px 5px; }
+  .file-links a { font-size: 9.5px; }
+  .file-count { font-size: 9px; }
+  .file-nav button { width: 26px; height: 26px; }
+}
+
+/* ==========================================================
+   Phones: the files become a short stack of tabs, and opening one
+   slides that tab to the top of the stage as a full-width sheet.
+   ========================================================== */
+
+@media (max-width: 760px) {
+  .files {
+    --w: 100%;
+    --h: 452px;
+    --tabh: 0px;
+    --step: 0px;
+    --depth: 0px;
+    --row: 56px;
+    --gap: 7px;
+    --pile: calc(var(--n, 4) * var(--row) + (var(--n, 4) - 1) * var(--gap));
+    --stage-h: calc(452px + 52px);
+    min-height: 0;
+  }
+
+  .files-stage { perspective: 1100px; perspective-origin: 50% 30%; }
+
+  .files-rack {
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 100%;
+    transform: none;
+  }
+
+  .files-rack::after { display: none; }
+
+  .file {
+    left: 0;
+    right: 0;
+    top: calc((var(--stage-h) - var(--pile)) / 2 + var(--i, 0) * (var(--row) + var(--gap)));
+    width: auto;
+    height: var(--row);
+    transform-origin: 50% 50%;
+    transform: translateY(var(--my, 0px)) rotateX(var(--mx, 0deg));
+    transition: transform .62s var(--ease), opacity .4s var(--ease);
+  }
+
+  .files.is-in .file { opacity: 1; }
+
+  .file.is-open {
+    --my: calc(-1 * ((var(--stage-h) - var(--pile)) / 2 + var(--i, 0) * (var(--row) + var(--gap))));
+    --mx: 0deg;
+    z-index: 4;
+  }
+
+  .files.is-open .file:not(.is-open) { opacity: 0; }
+
+  .file-cover {
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: var(--row);
+    transform: none;
+    transform-style: flat;
+    transition: none;
+  }
+
+  .cover-out { transform: none; }
+  .cover-in,
+  .cover-face,
+  .cover-out::before,
+  .cover-out::after,
+  .file::before,
+  .file::after,
+  .file-spine { display: none; }
+
+  .file-tab {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    gap: var(--sp-3);
+    padding: 0 var(--sp-4);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+
+  .file-no { font-size: 11px; }
+  .file-nm { flex: 1 1 auto; font-size: 13px; }
+
+  .file-cover:focus-visible .cover-out { outline: none; }
+  .file-cover:focus-visible .file-tab {
+    border-color: var(--accent-ink);
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  .file-shadow {
+    left: 2%;
+    right: 2%;
+    height: 20px;
+    opacity: .5;
+    transform: translateY(6px);
+  }
+
+  .files.is-in .file:hover .file-shadow { transform: translateY(6px); }
+
+  .file-body {
+    top: calc(var(--row) + 8px);
+    left: 0;
+    right: 0;
+    width: auto;
+    height: calc(var(--stage-h) - var(--row) - 12px);
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(.99);
+    transition: opacity .28s var(--ease), transform .5s var(--ease), visibility 0s linear .28s;
+  }
+
+  .file.is-open .file-body {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .3s var(--ease) .14s, transform .5s var(--ease) .08s, visibility 0s;
+  }
+
+  .file-close { width: 44px; height: 44px; top: 4px; right: 4px; }
+  .file-close svg { width: 15px; height: 15px; }
+  .file-nav button { width: 44px; height: 44px; }
+  .file-nav button svg { width: 14px; height: 14px; }
+  .file-links a { padding: 8px 0; }
+}
+
+@media (max-width: 760px) and (hover: hover) {
+  .files.is-live:not(.is-open) .file:hover { --lift: 0px; --oz: 0px; --sc: 1; }
+  .files.is-live:not(.is-open) .file:hover ~ .file { --push: 0px; }
+  .files.is-live:not(.is-open) .file:has(~ .file:hover) { --push: 0px; }
+}
+
+/* ==========================================================
+   Reduced motion: the same files as a plain accordion. No rack,
+   no tilt, no swing; opening just reveals the page.
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .files { min-height: 0; }
+
+  /* no stage and no swinging cover here, so the heading keeps a normal step */
+  #files .sec-head { margin-bottom: var(--sp-6); }
+
+  .files-stage {
+    height: auto;
+    perspective: none;
+  }
+
+  .files-rack {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    width: auto;
+    height: auto;
+    transform: none !important;
+  }
+
+  .files-rack::after { display: none; }
+
+  .file {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .file::before,
+  .file::after,
+  .file-spine,
+  .file-shadow,
+  .cover-in,
+  .cover-face { display: none; }
+
+  .file-cover {
+    position: relative;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    transition: none;
+  }
+
+  .cover-out {
+    position: static;
+    transform: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .cover-out::before,
+  .cover-out::after { display: none; }
+
+  .file-tab {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: var(--header-h);
+    padding: var(--sp-4) var(--sp-1);
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .file-nm { font-size: 15px; }
+
+  .file-cover:focus-visible .cover-out { outline: none; }
+  .file-cover:focus-visible .file-tab {
+    border: 0;
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  .file-body {
+    position: static;
+    width: auto;
+    max-width: 760px;
+    height: auto;
+    padding: var(--sp-1) var(--sp-1) var(--sp-6);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none !important;
+    transition: none;
+  }
+
+  .file-media { max-width: none; max-height: 240px; }
+  .file-copy { max-width: 620px; }
+
+  .file.is-open .file-body {
+    display: flex;
+    animation: filePageIn .3s ease both;
+  }
+
+  .file-body > *,
+  .file-copy > * {
+    opacity: 1;
+    transform: none !important;
+    transition: none;
+  }
+
+  .file-close { position: static; order: -1; align-self: flex-end; width: auto; height: auto; padding: 6px 2px; margin-bottom: 6px; border: 0; border-radius: 0; }
+  .file-media { aspect-ratio: 1.9; }
+  .file-nav button { width: 40px; height: 40px; }
+}
+
+@keyframes filePageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

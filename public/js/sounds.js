@@ -89,7 +89,7 @@
   paint();
 
   /* ---------- hover: soft tick ---------- */
-  var HOVER = 'nav a, .btn, .tags li, .proj, #theme, #sound';
+  var HOVER = 'nav a, .btn, .tags li, .proj, #theme, #sound, .ft-link, .ft-ticks button';
   var hovered = null;
 
   document.addEventListener('pointerover', function (e) {
@@ -106,7 +106,7 @@
 
   /* ---------- presses ---------- */
   var PAGE_LINK = 'a[data-p]';           // About / Projects / Contact links and "See my work"
-  var PRESS = 'a.btn, #sound';           // other buttons: external links, email
+  var PRESS = 'a.btn, .ft-link, #sound';  // other buttons: external links, email, project links
   var navPressedAt = -1e9;
 
   function pageChange() {
@@ -157,6 +157,80 @@
   /* ---------- Roadmap: a pop as each stop appears ---------- */
   document.addEventListener('story-step', function () {
     play('pop', { rate: jitter(1.1, 0.05), gap: 0.25 });
+  });
+
+  /* ---------- Projects flythrough: a soft whoosh between stations, a settle on arrival ---------- */
+  // The whoosh is synthesised (filtered noise) so it needs no new recording: it is
+  // the air of the camera moving, not an event. The settle is the CC0 pop, pitched down.
+  var noiseBuf = null;
+
+  function noiseBuffer() {
+    if (noiseBuf || !ctx) return noiseBuf;
+    var length = Math.floor(ctx.sampleRate * 1.1);
+    noiseBuf = ctx.createBuffer(1, length, ctx.sampleRate);
+    var data = noiseBuf.getChannelData(0);
+    for (var i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+    return noiseBuf;
+  }
+
+  function whoosh() {
+    if (!on || !ctx || ctx.state !== 'running' || document.hidden) return;
+    var buffer = noiseBuffer();
+    if (!buffer) return;
+    var t0 = ctx.currentTime;
+    var src = ctx.createBufferSource();
+    src.buffer = buffer;
+    var band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 0.9;
+    band.frequency.setValueAtTime(180, t0);
+    band.frequency.exponentialRampToValueAtTime(760, t0 + 0.55);
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(0.055, t0 + 0.16);
+    gain.gain.linearRampToValueAtTime(0, t0 + 0.9);
+    src.connect(band);
+    band.connect(gain);
+    gain.connect(master);
+    src.start(t0);
+    src.stop(t0 + 0.95);
+  }
+
+  document.addEventListener('project-travel', whoosh);
+  document.addEventListener('project-step', function () {
+    play('pop', { rate: jitter(0.74, 0.04), vol: 0.55, gap: 0.3 });
+  });
+
+  /* ---------- Selected work files: paper sliding out of a folder ---------- */
+  // Synthesised like the whoosh: a short, bright rustle with no new recording.
+  function paper(level, freq) {
+    if (!on || !ctx || ctx.state !== 'running' || document.hidden) return;
+    var buffer = noiseBuffer();
+    if (!buffer) return;
+    var t0 = ctx.currentTime;
+    var src = ctx.createBufferSource();
+    src.buffer = buffer;
+    var band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 1.2;
+    band.frequency.setValueAtTime(freq, t0);
+    band.frequency.exponentialRampToValueAtTime(freq * 1.9, t0 + 0.14);
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(level * 0.06, t0 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+    src.connect(band);
+    band.connect(gain);
+    gain.connect(master);
+    src.start(t0, Math.random() * 0.6);
+    src.stop(t0 + 0.3);
+  }
+
+  document.addEventListener('work-open', function () {
+    paper(1, jitter(1500, 0.05));
+  });
+  document.addEventListener('work-close', function () {
+    paper(0.7, jitter(900, 0.05));
   });
 
   /* ---------- About page: ticks as the intro words light up, pitch rises as it fills ---------- */

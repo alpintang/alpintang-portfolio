@@ -33,14 +33,14 @@
 /* Wide screens: cards alternate left and right of the road */
 @media (min-width: 760px) {
   .story.roadmap .step { width: calc(50% - 120px); }
-  .story.roadmap .step:last-child { padding-bottom: 110px; }
+  .story.roadmap .step:last-child { padding-bottom: var(--sp-28); }
   .story.roadmap .step.left  { margin-right: auto; --from: -44px; }
   .story.roadmap .step.right { margin-left: auto;  --from: 44px; }
 }
 
 /* Phones: road runs down the left side */
 @media (max-width: 759px) {
-  .story.roadmap .step { margin-left: 62px; --from: 28px; }
+  .story.roadmap .step { margin-left: var(--sp-16); --from: var(--sp-7); }
 }
 
 /* ---------- The road (SVG) ---------- */

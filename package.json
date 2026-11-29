@@ -1,0 +1,11 @@
+{
+  "name": "alpintang-portfolio",
+  "private": true,
+  "description": "Alpin's portfolio site, plus a small Node script for web research with Exa.",
+  "scripts": {
+    "search": "node scripts/exa-search.mjs"
+  },
+  "devDependencies": {
+    "exa-js": "2.29.0"
+  }
+}
