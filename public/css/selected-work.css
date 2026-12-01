@@ -102,15 +102,14 @@
     translate3d(calc(var(--ox) + var(--push)), calc(var(--oy) + var(--lift) + var(--rise)), var(--oz))
     rotateY(var(--fry))
     scale(var(--sc));
-  opacity: 1;
-  transition: transform .74s var(--ease);
+  opacity: 0;
+  transition: transform .74s var(--ease), opacity .7s var(--ease);
   outline: none;
 }
 
 .files.is-in .file {
   --rise: 0px;
   opacity: 1;
-  /* the rack's text scrambles in from js/text-glitch.js */
 }
 
 /* stagger only while the entrance is playing */
@@ -553,9 +552,6 @@
   text-decoration: none;
   transition: color .2s, border-color .2s;
 }
-
-/* the first link is the main one; any others sit quieter beside it */
-.file-links a + a { color: var(--mute); }
 
 .file-links a span { transition: transform .3s var(--ease); }
 .file-links a:hover { color: var(--accent-ink); border-color: var(--accent-ink); }

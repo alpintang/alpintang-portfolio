@@ -38,8 +38,7 @@
   function revealHero() {
     if (shown) return;
     shown = true;
-    hero.classList.add('is-lit');                       // reveals the field, then the copy scrambles in
-    if (window.glitchText) window.glitchText(hero);
+    hero.classList.add('is-lit');                       // reveals the field, then the copy fades in
     document.dispatchEvent(new CustomEvent('ascii-ready'));
     setTimeout(buildMask, 1200);                        // re-measure once the entrance has settled
   }

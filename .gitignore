@@ -1,17 +1,14 @@
 # Wrangler local state, cache and dry-run output
 .wrangler/
 
-# motion workspace: dependencies and render scratch files
-motion/node_modules/
-motion/fonts/gf.css
-motion/check*.png
-motion/check*_small.jpg
-motion/sheet*.jpg
+# Local-only: the motion workspace and the research script are not part of the site
+motion/
+scripts/
 
-# Node tooling (Exa web search script)
+# Node tooling
 node_modules/
 
-# Local env: keys stay out of Git; .env.example is the template
+# Local env: keys stay out of Git
 .env
 .env.*
-!.env.example
+.env.example

@@ -13,9 +13,11 @@
   --accent-ink:#456b0f;   /* accent for text/outlines on cream, 5.3:1 */
   --accent-btn:#4f7d14;  /* fill behind white text, 4.9:1 */
   --on-accent:#fff;
+  --ease-out:cubic-bezier(.2,.7,.2,1);   /* the site's out-curve, as a token */
   --icon-btn:32px;
   --header-h:56px;        /* the sticky bar, on the 4px grid */
   --gutter:24px;          /* page side padding */
+  --nav-title-size:clamp(17px,4.2vw,23px);  /* the name once it has merged into the bar */
   /* 4px spacing scale: every step is a multiple of 4 */
   --sp-1:4px;  --sp-2:8px;  --sp-3:12px; --sp-4:16px;
   --sp-5:20px; --sp-6:24px; --sp-7:28px; --sp-8:32px;
@@ -166,28 +168,38 @@ header::after {
   pointer-events:none;
 }
 
-.brand {
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  margin-right:var(--sp-4);
-  font-family:"Instrument Serif","Cormorant Garamond",Georgia,serif;
-  font-style:italic;
-  font-size:23px;
-  line-height:1;
-  letter-spacing:0;
-  color:var(--fg);
-  text-decoration:none;
-  transition:color .3s;
+/* The hero name, once scrolled up, settles as the bar's centred title, and it
+   rests there on the pages that have no hero. js/title-merge.js flies a fixed
+   copy of it between the two positions. */
+.title-fly {
+  position:fixed;
+  left:0;
+  top:0;
+  z-index:12;
+  opacity:0;
+  pointer-events:none;
+  transform-origin:0 0;
+  will-change:transform;
 }
 
-.brand:hover {
-  color:var(--accent-ink);
+.title-fly .jump {
+  color:var(--fg);   /* follows the theme, unlike the white hero name */
 }
 
-@media (max-width:420px) {
-  .brand { display:none; }
+/* resting in the bar, the line is only 23px tall: a hop of a tenth of the type
+   leaves the bar, so the copy lifts a fraction of the hero's and the wave reads
+   as a nod. In flight it still uses the hero's lift, so the hand-over matches. */
+.title-fly.is-bar .jump {
+  --hop:.55;
+}
+
+.title-fly.is-on {
+  opacity:1;
+}
+
+/* while the copy is carrying the name, the one in the hero steps out */
+#hero h1.jump.is-flying {
+  opacity:0;
 }
 
 nav {
@@ -205,9 +217,12 @@ nav a {
   transition:color .3s;
 }
 
-nav a:hover,
 nav a.on {
   color:var(--fg);
+}
+
+@media (hover:hover) and (pointer:fine) {
+  nav a:hover { color:var(--fg); }
 }
 
 nav a::after {
@@ -223,9 +238,12 @@ nav a::after {
   transition:transform .35s cubic-bezier(.2,.7,.2,1);
 }
 
-nav a:hover::after,
 nav a.on::after {
   transform:scaleX(1);
+}
+
+@media (hover:hover) and (pointer:fine) {
+  nav a:hover::after { transform:scaleX(1); }
 }
 
 @media (max-width:480px) {
@@ -254,7 +272,7 @@ nav a.on::after {
   display:grid;
   place-items:center;
   padding:0;
-  transition:background-color .2s;
+  transition:background-color .2s,transform .16s var(--ease-out);
 }
 
 #theme {
@@ -280,9 +298,14 @@ nav a.on::after {
 #sound[aria-pressed="false"] .on { display:none; }
 #sound[aria-pressed="false"] .off { display:block; }
 
-#theme:hover,
-#sound:hover {
-  background:var(--line);
+@media (hover:hover) and (pointer:fine) {
+  #theme:hover,
+  #sound:hover { background:var(--line); }
+}
+
+#theme:active,
+#sound:active {
+  transform:scale(.94);
 }
 
 /* bigger touch targets on phones */
@@ -311,15 +334,14 @@ nav a.on::after {
   display:block;
 }
 
-/* the contact page keeps its plain fade-in; the other pages reveal their copy
-   with the text glitch instead */
-#contact.active {
-  animation:pg .5s cubic-bezier(.2,.7,.2,1);
+/* the incoming page fades in (opacity only, so no full-bleed photo jumps) */
+.page.active {
+  animation:pg .4s var(--ease-out);
 }
 
 @keyframes pg {
-  from { opacity:0; transform:translateY(12px); }
-  to   { opacity:1; transform:none; }
+  from { opacity:0; }
+  to   { opacity:1; }
 }
 
 .page.leaving {
@@ -461,7 +483,7 @@ h2 {
 
 @keyframes hop {
   0%   { transform:translateY(0);       animation-timing-function:cubic-bezier(.2,.7,.3,1); }
-  5%   { transform:translateY(-0.16em); animation-timing-function:cubic-bezier(.7,0,.8,.3); }
+  5%   { transform:translateY(calc(-0.16em * var(--hop,1))); animation-timing-function:cubic-bezier(.7,0,.8,.3); }
   10%  { transform:translateY(0); }
   100% { transform:translateY(0); }
 }
@@ -573,7 +595,7 @@ h2 {
   text-shadow:none;
   filter:none;
   text-decoration:none;
-  transition:background-color .2s,color .2s,border-color .2s;
+  transition:background-color .2s,color .2s,border-color .2s,transform .16s var(--ease-out);
 }
 
 .btn[href^="mailto"] {
@@ -600,12 +622,13 @@ h2 {
   color:var(--on-accent,#fff);
 }
 
-.btn:hover {
-  transform:none;
-  opacity:1;
-  background:var(--fg);
-  border-color:var(--fg);
-  color:var(--bg);
+@media (hover:hover) and (pointer:fine) {
+  .btn:hover {
+    opacity:1;
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--bg);
+  }
 }
 
 /* outline (secondary) */
@@ -615,10 +638,12 @@ h2 {
   color:var(--fg);
 }
 
-.btn.ghost:hover {
-  background:var(--fg);
-  border-color:var(--fg);
-  color:var(--bg);
+@media (hover:hover) and (pointer:fine) {
+  .btn.ghost:hover {
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--bg);
+  }
 }
 
 /* on the dark photo headers */
@@ -628,10 +653,12 @@ h2 {
   color:#111;
 }
 
-.bg .btn:hover {
-  background:transparent;
-  border-color:#fff;
-  color:#fff;
+@media (hover:hover) and (pointer:fine) {
+  .bg .btn:hover {
+    background:transparent;
+    border-color:#fff;
+    color:#fff;
+  }
 }
 
 .bg .btn.ghost {
@@ -640,10 +667,17 @@ h2 {
   color:#fff;
 }
 
-.bg .btn.ghost:hover {
-  background:#fff;
-  border-color:#fff;
-  color:#111;
+@media (hover:hover) and (pointer:fine) {
+  .bg .btn.ghost:hover {
+    background:#fff;
+    border-color:#fff;
+    color:#111;
+  }
+}
+
+/* press: the button answers the finger, on any input device */
+.btn:active {
+  transform:scale(.97);
 }
 
 /* ==========================================================
@@ -665,7 +699,7 @@ h2 {
 }
 
 .proj.rv {
-  transition:border-color .3s ease;
+  transition:border-color .3s ease,opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);
 }
 
 @media (hover:hover) {
@@ -899,8 +933,8 @@ h2 {
   transition:transform .5s cubic-bezier(.2,.7,.2,1);
 }
 
-.polaroid:hover {
-  transform:rotate(1deg) scale(1.04);
+@media (hover:hover) and (pointer:fine) {
+  .polaroid:hover { transform:rotate(1deg) scale(1.04); }
 }
 
 .polaroid img {
@@ -978,14 +1012,16 @@ footer {
 /* ==========================================================
    8) SCROLL REVEAL
    ========================================================== */
-/* the reveal itself is the text glitch (js/text-glitch.js): the block is held
-   back until it is in view, then it scrambles in instead of fading */
+/* the block is held back until it is in view, then fades up */
 :where(.js) .rv {
   opacity:0;
+  transform:translateY(14px);
+  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);
 }
 
 :where(.js) .rv.in {
   opacity:1;
+  transform:none;
 }
 
 /* ==========================================================
@@ -1123,10 +1159,12 @@ footer {
   color:var(--on-accent,#fff);
 }
 
-.hero.center .hero-actions .btn:hover {
-  background:var(--fg);
-  border-color:var(--fg);
-  color:var(--bg);
+@media (hover:hover) and (pointer:fine) {
+  .hero.center .hero-actions .btn:hover {
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--bg);
+  }
 }
 
 .hero.center .hero-actions .btn.ghost {
@@ -1135,10 +1173,12 @@ footer {
   color:var(--fg);
 }
 
-.hero.center .hero-actions .btn.ghost:hover {
-  background:var(--fg);
-  border-color:var(--fg);
-  color:var(--bg);
+@media (hover:hover) and (pointer:fine) {
+  .hero.center .hero-actions .btn.ghost:hover {
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--bg);
+  }
 }
 
 .hero.center .cue {
@@ -1153,14 +1193,15 @@ footer {
   .hero-actions .btn { padding:var(--sp-4) var(--sp-5); }
 }
 
-/* entrance: the copy waits for the field to paint, then scrambles in as
-   randomised letters (js/text-glitch.js) rather than fading up */
+/* entrance: the copy waits for the field to paint, then fades in. The name is
+   the exception: it stays put and travels into the header on scroll instead
+   (js/title-merge.js) */
 @media (prefers-reduced-motion:no-preference) {
-  :where(.js) .hero.center:not(.is-lit) > :not(.ascii-bg) {
-    opacity:0;
+  :where(.js) .hero.center > :not(.ascii-bg):not(h1) {
+    transition:opacity .9s cubic-bezier(.2,.7,.2,1);
   }
-  :where(.js) .hero.center.is-lit > :not(.ascii-bg) {
-    opacity:1;
+  :where(.js) .hero.center:not(.is-lit) > :not(.ascii-bg):not(h1) {
+    opacity:0;
   }
 }
 

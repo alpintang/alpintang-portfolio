@@ -7,10 +7,6 @@
   var links = document.querySelectorAll('nav a');
   var focusOnSwap = false;
 
-  function glitch(el) {
-    if (el && window.glitchText) window.glitchText(el);
-  }
-
   function markNav(id) {
     links.forEach(function (link) {
       var on = link.dataset.p === id;
@@ -36,6 +32,7 @@
       if (mainEl) mainEl.focus({ preventScroll: true });
     }
     upd();
+    document.dispatchEvent(new CustomEvent('page-change', { detail: { page: id } }));
   }
 
   var leaveT;
@@ -78,6 +75,7 @@
     }
 
     currentPage.classList.add('leaving');
+    document.dispatchEvent(new CustomEvent('page-leave', { detail: { from: currentPage.id, to: id } }));
     leaveT = setTimeout(function () {
       currentPage.classList.remove('leaving');
       swap(id);
@@ -88,7 +86,6 @@
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         entry.target.classList.add('in');
-        glitch(entry.target);
         io.unobserve(entry.target);
       }
     });
@@ -221,7 +218,6 @@
     var hero = document.getElementById('hero');
     if (hero && !hero.classList.contains('is-lit')) {
       hero.classList.add('is-lit');
-      glitch(hero);
     }
   }, 1400);
 })();

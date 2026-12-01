@@ -17,11 +17,12 @@
   z-index: 1;
   padding-bottom: 56px;
   opacity: 0;
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1);
 }
 
 .story.roadmap .step:last-child { padding-bottom: 104px; }
 
-/* shown with a text glitch (js/text-glitch.js), not a slide-and-fade */
+/* each card fades in as the road reaches it */
 .story.roadmap .step.on { opacity: 1; }
 
 .story.roadmap.static .step { opacity: 1; }
@@ -104,6 +105,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .story.roadmap .step { transition: none; }
   .road .stop.on .pip { animation: none; transform: none; }
   .road .head-ring { animation: none; }
 }

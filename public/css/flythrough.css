@@ -269,8 +269,8 @@
   border: 0;
   opacity: 0;
   pointer-events: none;
-  /* the station's copy scrambles in from js/text-glitch.js */
-  transition: none;
+  /* the station's copy fades in as the camera settles */
+  transition: opacity .55s cubic-bezier(.2, .7, .2, 1);
 }
 
 /* a soft wash of page colour under the copy, so it never fights the scene */

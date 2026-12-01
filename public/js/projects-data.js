@@ -69,7 +69,10 @@ window.PROJECTS = [
     year: '2026',
     blurb: 'Walks MMU\u2019s enrollment pages, reads every class option and builds clash-free timetables with the filters you want. Runs entirely in your browser: no server, no account.',
     tags: ['JavaScript', 'Manifest V3', 'Shadow DOM'],
-    links: [{ label: 'Add to Chrome', href: 'https://chromewebstore.google.com/detail/clicscrape/gokpfkgfplfjlohjpkokoeljhdjddpjc' }],
+    links: [
+      { label: 'Add to Chrome', href: 'https://chromewebstore.google.com/detail/clicscrape/gokpfkgfplfjlohjpkokoeljhdjddpjc' },
+      { label: 'View on GitHub', href: 'https://github.com/alpintang/clicscrape' }
+    ],
     media: [{
       src: '/images/work/work-clicscrape.webp',
       alt: 'The CLiCScrape timetable builder, with filters for free days and class times.',
@@ -87,7 +90,10 @@ window.PROJECTS = [
     year: '2026',
     blurb: 'Live hall scoreboard and match schedule for MMU SportsMania 2026, updated instantly from an admin panel.',
     tags: ['TypeScript', 'Cloudflare Workers', 'D1', 'Durable Objects'],
-    links: [{ label: 'Visit the site', href: 'https://mmusportsmania.xyz/' }],
+    links: [
+      { label: 'Visit the site', href: 'https://mmusportsmania.xyz/' },
+      { label: 'View on GitHub', href: 'https://github.com/alpintang/msm-web' }
+    ],
     media: [{
       src: '/images/work/work-sportsmania.webp',
       alt: 'The MMU SportsMania site, showing live hall scores and the match schedule.',
