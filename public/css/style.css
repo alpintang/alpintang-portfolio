@@ -7,7 +7,6 @@
   --mute:#6b655a;
   --card:#fbf8f2;
   --line:rgba(40,30,10,.12);
-  --blur:rgba(246,241,231,.78);
   --accent:#679f1c;
   --accent-2:#355704;
   --accent-ink:#456b0f;   /* accent for text/outlines on cream, 5.3:1 */
@@ -15,7 +14,7 @@
   --on-accent:#fff;
   --ease-out:cubic-bezier(.2,.7,.2,1);   /* the site's out-curve, as a token */
   --icon-btn:32px;
-  --header-h:56px;        /* the sticky bar, on the 4px grid */
+  --header-h:56px;        /* the floating nav, on the 4px grid */
   --gutter:24px;          /* page side padding */
   --nav-title-size:clamp(17px,4.2vw,23px);  /* the name once it has merged into the bar */
   /* 4px spacing scale: every step is a multiple of 4 */
@@ -40,7 +39,6 @@
     --mute:#86868b;
     --card:#1c1c1f;
     --line:rgba(255,255,255,.12);
-    --blur:rgba(18,18,20,.72);
     --accent:#a8c686;
     --accent-2:#7fa85a;
     --accent-ink:#a8c686;
@@ -56,7 +54,6 @@
   --mute:#86868b;
   --card:#1c1c1f;
   --line:rgba(255,255,255,.12);
-  --blur:rgba(18,18,20,.72);
   --accent:#a8c686;
   --accent-2:#7fa85a;
   --accent-ink:#a8c686;
@@ -70,7 +67,8 @@
 }
 
 html {
-  scroll-padding-top:env(safe-area-inset-top,0px);
+  /* the nav floats over the page, so in-page jumps stop below it */
+  scroll-padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px));
   -webkit-text-size-adjust:100%;
 }
 
@@ -92,9 +90,7 @@ body::before {
   position:fixed;
   inset:0 0 auto;
   height:env(safe-area-inset-top,0px);
-  background:var(--blur);
-  backdrop-filter:saturate(180%) blur(20px);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  background:var(--bg);
   z-index:10;
 }
 
@@ -142,30 +138,42 @@ main:focus {
    2) HEADER, NAV & ICON BUTTONS
    ========================================================== */
 header {
-  position:sticky;
+  /* the nav's own colours, so the page photo can swap them */
+  --nav-mute:var(--mute);
+  --nav-on:var(--fg);
+  --nav-line:var(--accent-ink);
+  position:fixed;
   top:env(safe-area-inset-top,0px);
-  z-index:11;
+  left:0;
+  right:0;
+  z-index:11;            /* above every section: canvas, files, road */
   height:var(--header-h);
   display:flex;
   align-items:center;
   justify-content:flex-start;
   padding:0 var(--gutter);
-  background:var(--blur);
-  backdrop-filter:saturate(180%) blur(20px);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid var(--line);
+  background:none;
 }
 
-/* gradient scroll-progress line */
-header::after {
-  content:"";
-  position:absolute;
-  left:0;
-  bottom:-1px;
-  height:2px;
-  width:calc(var(--progress,0) * 100%);
-  background:var(--accent-ink);
-  pointer-events:none;
+/* No bar and no veil: the nav sits straight on the page at every scroll
+   position. The lines of type are the only thing above it, and on the home
+   page the ASCII field keeps clear of this strip (js/ascii.js). */
+
+/* The contact page puts a dark photograph under the nav: same floating nav,
+   with light type instead of the page ink. */
+body.is-photo-page header {
+  --nav-mute:rgba(255,255,255,.8);
+  --nav-on:#fff;
+  --nav-line:#fff;
+}
+
+body.is-photo-page .title-fly.is-bar .jump { color:#fff; }
+body.is-photo-page header :focus-visible { outline-color:#fff; }
+
+body.is-photo-page #theme { border-color:rgba(255,255,255,.5); color:#fff; }
+
+@media (hover:hover) and (pointer:fine) {
+  body.is-photo-page #theme:hover { background:rgba(255,255,255,.16); }
 }
 
 /* The hero name, once scrolled up, settles as the bar's centred title, and it
@@ -212,17 +220,17 @@ nav a {
   position:relative;
   padding:var(--sp-4) 0;  /* 44px hit area inside the header bar */
   font-size:13px;
-  color:var(--mute);
+  color:var(--nav-mute);
   text-decoration:none;
   transition:color .3s;
 }
 
 nav a.on {
-  color:var(--fg);
+  color:var(--nav-on);
 }
 
 @media (hover:hover) and (pointer:fine) {
-  nav a:hover { color:var(--fg); }
+  nav a:hover { color:var(--nav-on); }
 }
 
 nav a::after {
@@ -232,7 +240,7 @@ nav a::after {
   right:0;
   bottom:8px;
   height:2px;
-  background:var(--accent-ink);
+  background:var(--nav-line);
   transform:scaleX(0);
   transform-origin:left;
   transition:transform .35s cubic-bezier(.2,.7,.2,1);
@@ -363,8 +371,8 @@ section {
 }
 
 .hero {
-  min-height:calc(100vh - var(--header-h));
-  min-height:calc(100svh - var(--header-h));
+  min-height:100vh;
+  min-height:100svh;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -456,8 +464,8 @@ h2 {
 }
 
 .contact {
-  min-height:calc(100vh - var(--header-h));
-  min-height:calc(100svh - var(--header-h));
+  min-height:100vh;
+  min-height:100svh;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -1263,7 +1271,7 @@ footer {
 .intro {
   display:flex;
   align-items:center;
-  min-height:calc(100svh - var(--header-h));
+  min-height:100svh;
 }
 
 .intro-grid {

@@ -248,6 +248,44 @@
     if (reduce) { draw(STATIC_MS); revealHero(); }
   }
 
+  // The floating nav has no background, so the field runs under it. It only
+  // keeps out of the way of what you click: the links on the left and the
+  // buttons on the right, each with a little air around it, in hero pixels.
+  function navHoles() {
+    var out = [];
+    var bar = document.querySelector('header');
+    if (!bar || !W || !H) return out;
+    var hr = hero.getBoundingClientRect();
+    if (!hr.width) return out;
+    var pad = 12;
+    var nodes = bar.querySelectorAll('nav, #theme, #sound');
+    for (var i = 0; i < nodes.length; i++) {
+      if (!nodes[i].offsetWidth) continue;
+      var b = nodes[i].getBoundingClientRect();
+      if (!b.width || !b.height) continue;
+      out.push({
+        x0: b.left - hr.left - pad,
+        y0: b.top - hr.top - pad,
+        x1: b.right - hr.left + pad,
+        y1: b.bottom - hr.top + pad
+      });
+    }
+    return out;
+  }
+
+  // 0 right behind a control, 1 well clear of them all
+  function clearance(holes, px, py) {
+    var m = 1;
+    for (var i = 0; i < holes.length; i++) {
+      var h = holes[i];
+      var dx = Math.max(h.x0 - px, 0, px - h.x1);
+      var dy = Math.max(h.y0 - py, 0, py - h.y1);
+      var f = smooth(0, 26, Math.hypot(dx, dy));
+      if (f < m) m = f;
+    }
+    return m;
+  }
+
   function field(c, r, t) {                             // slow drifting waves, 0 to 1
     var v = Math.sin(c * 0.11 + t * 0.7) + Math.sin(r * 0.16 - t * 0.55) +
             Math.sin((c * 0.7 + r) * 0.08 + t * 0.4) +
@@ -269,6 +307,17 @@
   // so the wave field shows through, and a bright, slightly magnified copy of the art rides the ring.
   function drawArt(now, t, cuts) {
     if (!art.sharp) return;
+    var holes = navHoles();
+    g.save();
+    if (holes.length) {                                 // nothing drawn behind the controls
+      g.beginPath();
+      g.rect(0, 0, W, H);
+      for (var hi = 0; hi < holes.length; hi++) {
+        var hh = holes[hi];
+        g.rect(hh.x0, hh.y0, hh.x1 - hh.x0, hh.y1 - hh.y0);
+      }
+      g.clip('evenodd');
+    }
     var light = hero.classList.contains('ascii-light');
     var base = W < 760 ? 0.6 : 1;                       // keep it behind the copy on phones
     var fx = reduce ? 0 : Math.sin(t * 0.45) * 2.5;     // tiny sway
@@ -306,7 +355,7 @@
     }
     tx.globalCompositeOperation = 'source-over';
     tx.globalAlpha = 1;
-    if (!live) { g.drawImage(tmp, 0, 0, W, H); return; }
+    if (!live) { g.drawImage(tmp, 0, 0, W, H); g.restore(); return; }
 
     var i, rp, age, fade;
     tx.globalCompositeOperation = 'destination-out';    // cut the ring out of the art
@@ -356,6 +405,7 @@
       }
     }
     g.globalAlpha = 1;
+    g.restore();
   }
 
   function draw(now) {
@@ -368,6 +418,9 @@
 
     var white = [], accent = [], cuts = [], i;
     for (i = 0; i < 6; i++) { white.push([]); accent.push([]); }
+    // glyphs stop short of the controls: a soft edge, not a cut through them
+    var holes = navHoles(), holesBottom = 0;
+    for (i = 0; i < holes.length; i++) holesBottom = Math.max(holesBottom, holes[i].y1);
     var ax0 = art.x - 12, ax1 = art.x + art.w + 12, ay0 = art.y - 14, ay1 = art.y + art.h + 14;
 
     for (var r = 0; r < rows; r++) {
@@ -387,6 +440,7 @@
           boost += (1 - age / 1.8) * Math.max(0, 1 - dd / 3.5);
         }
         var v = Math.min(1, level + boost);
+        if (r * CH < holesBottom + 26) v *= clearance(holes, c * CW + CW / 2, r * CH + CH / 2);
         var idx = Math.floor(v * (RAMP.length - 1));
         if (idx < 2) continue;                          // drop the faint '.' specks: more clean space, sharper shapes
         var item = [RAMP.charAt(idx), c * CW, r * CH];

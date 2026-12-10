@@ -56,6 +56,10 @@
     var canon = document.querySelector('link[rel="canonical"]');
     if (canon) canon.setAttribute('href', SITE + PATHS[id]);
 
+    // the header sits on a dark photograph on Contact, so it switches its
+    // veil and type colours there (css: body.is-photo-page)
+    document.body.classList.toggle('is-photo-page', id === 'contact');
+
     var currentPage = document.querySelector('.page.active');
     markNav(id);
     clearTimeout(leaveT);
@@ -222,21 +226,3 @@
   }, 1400);
 })();
 
-(function () {
-  var root = document.documentElement, ticking = false;
-
-  function progress() {
-    ticking = false;
-    var max = root.scrollHeight - innerHeight;
-    root.style.setProperty('--progress', max > 0 ? Math.min(1, scrollY / max) : 0);
-  }
-
-  function queue() {
-    if (!ticking) { ticking = true; requestAnimationFrame(progress); }
-  }
-
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  addEventListener('popstate', function () { setTimeout(progress, 400); });
-  progress();
-})();

@@ -665,152 +665,68 @@
 }
 
 /* ==========================================================
-   Phones: the files become a short stack of tabs, and opening one
-   slides that tab to the top of the stage as a full-width sheet.
+   Phones: the same rack, dealt as a deck. The four files sit on
+   top of one another, each tab a step higher so every project is
+   reachable; opening one brings it forward and swings its cover.
    ========================================================== */
 
 @media (max-width: 760px) {
   .files {
-    --w: 100%;
-    --h: 452px;
-    --tabh: 0px;
+    /* the open spread is the page plus the standing cover on its left, so the
+       page is sized to leave that room inside the phone's width */
+    --w: min(calc((100vw - var(--gutter) * 2) / 1.1), 340px);
+    --h: calc(var(--w) / .744);
+    --tabh: 30px;
+    --tabw: 100%;                      /* a full-width tab hides the cards behind */
+    --fh: calc(var(--h) + var(--tabh));
     --step: 0px;
-    --depth: 0px;
-    --row: 56px;
-    --gap: 7px;
-    --pile: calc(var(--n, 4) * var(--row) + (var(--n, 4) - 1) * var(--gap));
-    /* the sheet is as tall as the phone allows, not a fixed 452px */
-    --sheet-h: clamp(300px, 62svh, 436px);
-    /* closed, the stage is exactly the stack: no reserved void above the
-       tabs. Opening a file grows it to hold the sheet. */
-    --stage-h: var(--pile);
+    --deck: 38px;                      /* how much of each tab shows */
+    --stage-h: calc(var(--fh) + var(--sp-8) + 3 * var(--deck));
     min-height: 0;
   }
 
   .files-stage {
-    height: var(--pile);
-    perspective: 1100px;
-    perspective-origin: 50% 30%;
-    transition: height .5s var(--ease);
-  }
-
-  .files.is-open .files-stage {
-    height: calc(var(--row) + var(--sp-2) + var(--sheet-h) + var(--sp-2));
+    height: var(--stage-h);
+    perspective: 1200px;
+    perspective-origin: 50% 44%;
   }
 
   .files-rack {
-    left: 0;
-    right: 0;
-    width: auto;
-    height: 100%;
-    transform: none;
+    left: 50%;
+    right: auto;
+    width: var(--w);
+    height: var(--fh);
+    transform: translateX(-50%) rotateX(7deg);
+    transform-origin: 50% 100%;
   }
 
   .files-rack::after { display: none; }
 
   .file {
-    left: 0;
-    right: 0;
-    top: calc(var(--i, 0) * (var(--row) + var(--gap)));
-    width: auto;
-    height: var(--row);
-    transform-origin: 50% 50%;
-    transform: translateY(var(--my, 0px)) rotateX(var(--mx, 0deg));
-    transition: transform .62s var(--ease), opacity .4s var(--ease);
+    --sc: 1;                           /* the deck cards are full size */
+    --oy: calc(var(--i, 0) * -1 * var(--deck));
+    --oz: calc(var(--i, 0) * -24px);
   }
 
-  .files.is-in .file { opacity: 1; }
-
+  /* the open file steps out of the deck, and its cover stands up on the spine
+     instead of lying flat: on a phone that keeps the page readable */
   .file.is-open {
-    --my: calc(-1 * var(--i, 0) * (var(--row) + var(--gap)));
-    --mx: 0deg;
-    z-index: 4;
+    --ox: calc(var(--w) * .06);
+    --oy: var(--sp-3);
+    --oz: 40px;
+    --fry: 0deg;
+    --sc: 1;
   }
 
-  .files.is-open .file:not(.is-open) { opacity: 0; }
+  .file.is-open .file-cover { --cover: -88deg; }
 
-  .file-cover {
-    top: 0;
-    left: 0;
-    right: 0;
-    width: auto;
-    height: var(--row);
-    transform: none;
-    transform-style: flat;
-    transition: none;
-  }
-
-  .cover-out { transform: none; }
-  .cover-in,
-  .cover-face,
-  .cover-out::before,
-  .cover-out::after,
-  .file::before,
-  .file::after,
-  .file-spine { display: none; }
-
-  .file-tab {
-    position: absolute;
-    inset: 0;
-    width: auto;
-    height: auto;
-    gap: var(--sp-3);
-    padding: 0 var(--sp-4);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-  }
-
-  .file-no { font-size: 11px; }
-  .file-nm { flex: 1 1 auto; font-size: 13px; }
-
-  .file-cover:focus-visible .cover-out { outline: none; }
-  .file-cover:focus-visible .file-tab {
-    border-color: var(--accent-ink);
-    outline: 2px solid var(--accent-ink);
-    outline-offset: 2px;
-  }
-
-  .file-shadow {
-    left: 2%;
-    right: 2%;
-    height: 20px;
-    opacity: .5;
-    transform: translateY(6px);
-  }
-
-  .files.is-in .file:hover .file-shadow { transform: translateY(6px); }
-
-  .file-body {
-    top: calc(var(--row) + var(--sp-2));
-    left: 0;
-    right: 0;
-    width: auto;
-    height: var(--sheet-h);
-    padding: 16px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10px) scale(.99);
-    transition: opacity .28s var(--ease), transform .5s var(--ease), visibility 0s linear .28s;
-  }
-
-  .file.is-open .file-body {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity .3s var(--ease) .14s, transform .5s var(--ease) .08s, visibility 0s;
-  }
+  .files.is-open .file:not(.is-open) { --oz: -90px; opacity: .18; }
 
   .file-close { width: 44px; height: 44px; top: 4px; right: 4px; }
   .file-close svg { width: 15px; height: 15px; }
   .file-nav button { width: 44px; height: 44px; }
   .file-nav button svg { width: 14px; height: 14px; }
   .file-links a { padding: 8px 0; }
-}
-
-@media (max-width: 760px) and (hover: hover) {
-  .files.is-live:not(.is-open) .file:hover { --lift: 0px; --oz: 0px; --sc: 1; }
-  .files.is-live:not(.is-open) .file:hover ~ .file { --push: 0px; }
-  .files.is-live:not(.is-open) .file:has(~ .file:hover) { --push: 0px; }
 }
 
 /* ==========================================================

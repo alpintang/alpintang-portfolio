@@ -213,13 +213,10 @@
 }
 
 /* The stage is full-bleed: the section starts at the top of the viewport and
-   the header floats over the scene, so the very first pixel of scroll flies
-   the camera instead of first sliding the stage up under the header. */
-.page#projects {
-  margin-top: calc(-1 * var(--header-h));
-}
+   the nav floats over the scene, so the very first pixel of scroll flies the
+   camera instead of first sliding the stage up under the nav. */
 
-/* the stacked list keeps its clearance below the header */
+/* the stacked list keeps its clearance below the nav */
 .ft:not(.is-live) .ft-copy {
   padding-top: calc(clamp(56px, 8vw, 96px) + var(--header-h));
 }
@@ -383,6 +380,7 @@
   background: var(--accent-ink);
 }
 
+/* the thin progress bar under the numbers */
 .ft-bar {
   display: block;
   height: 1px;

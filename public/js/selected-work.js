@@ -18,6 +18,7 @@
 
   var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var fineMQ = window.matchMedia ? window.matchMedia('(pointer: fine)') : { matches: true };
+  var deckMQ = window.matchMedia ? window.matchMedia('(max-width: 760px)') : { matches: false };
 
   var DATA = resolveData();
   var N = DATA.length;
@@ -507,6 +508,21 @@
        width of the file in the rack. */
     function fileAt(clientX, clientY) {
       if (!files.length) return -1;
+
+      /* on a phone the files are a deck stacked in depth, so each one owns the
+         band from its own top edge down to the next tab: tap a tab, get that
+         project, even though the cards lie on top of one another */
+      if (deckMQ.matches) {
+        var card = -1, cardTop = -Infinity;
+        for (var d = 0; d < files.length; d++) {
+          var cb = files[d].el.getBoundingClientRect();
+          if (!cb.width) continue;
+          if (clientX < cb.left - 2 || clientX > cb.right + 2) continue;
+          if (cb.top <= clientY + 2 && cb.top > cardTop) { cardTop = cb.top; card = files[d].i; }
+        }
+        return card;
+      }
+
       var best = -1;
       var bestLeft = -Infinity;
       var bestTop = -Infinity;
