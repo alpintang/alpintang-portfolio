@@ -179,6 +179,9 @@ git push
 
 `wrangler.jsonc` sets `html_handling: "none"` and `not_found_handling: "404-page"`, so `/index.html` is served as-is (no trailing-slash redirects that would fight the rewrites) and unknown paths return `404.html` with a real 404 status instead of a copy of the home page.
 
+### Search engines
+`public/robots.txt` allows all crawlers and points them at the sitemap. `public/sitemap.xml` is served at https://www.alpintang.xyz/sitemap.xml and lists the four pages. Change its `<lastmod>` dates when the pages change.
+
 ### Caching
 `_headers` keeps the site safe to cache without content-hashed filenames: JS and CSS get a short TTL plus `stale-while-revalidate`, images and sounds get 30 days, and icons get 7 days. It also sets `nosniff`, a referrer policy, `X-Frame-Options: DENY` and a restrictive permissions policy.
 
