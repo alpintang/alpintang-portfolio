@@ -612,6 +612,15 @@
   transition-delay: .14s;
 }
 
+/* once it stands open the cover is only decoration: it must not take the tap
+   that belongs to the page under it (3D hit tests on phones get this wrong) */
+.file.is-open .file-cover { pointer-events: none; }
+
+.file-close {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .files.is-open .file:not(.is-open) {
   --oz: -70px;
   opacity: .26;
@@ -739,7 +748,7 @@
   .file-tab { transition: opacity .3s var(--ease); }
   .file.is-open .file-tab { opacity: 0; }
 
-  .file-close { width: 44px; height: 44px; top: 4px; right: 4px; }
+  .file-close { width: 48px; height: 48px; top: 2px; right: 2px; }
   .file-close svg { width: 15px; height: 15px; }
   .file-nav button { width: 44px; height: 44px; }
   .file-nav button svg { width: 14px; height: 14px; }

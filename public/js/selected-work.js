@@ -565,6 +565,21 @@
     stage.addEventListener('click', function (event) {
       var target = event.target;
       if (!target || !target.closest) return;
+
+      /* a touch browser can report the wrong element for a tap on the open
+         page, so a tap on the X closes even when it is not the target */
+      if (openIndex >= 0) {
+        var closeBtn = byIndex[openIndex].page.querySelector('.file-close');
+        if (closeBtn) {
+          var xb = closeBtn.getBoundingClientRect();
+          if (event.clientX >= xb.left - 10 && event.clientX <= xb.right + 10 &&
+              event.clientY >= xb.top - 10 && event.clientY <= xb.bottom + 10) {
+            close();
+          }
+        }
+        return;                        // open: only the X closes it
+      }
+
       if (target.closest('.file-body')) return;
 
       var index;
@@ -577,7 +592,6 @@
         index = fileAt(event.clientX, event.clientY);
       }
       if (!(index >= 0)) return;
-      if (openIndex >= 0) return;      // open: only the X button closes it
       open(index);
     });
 
