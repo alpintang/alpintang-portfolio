@@ -21,6 +21,7 @@
   --edge: color-mix(in srgb, var(--card) 74%, var(--fg) 26%);
   --ink-soft: color-mix(in srgb, var(--fg) 24%, transparent);
   --shadow: rgba(0, 0, 0, .34);
+  --deck-dim: .55;                   /* how far the deck behind an open file sinks */
   --h: clamp(392px, 48vh, 440px);
   --w: calc(var(--h) * .744);
   --tabh: 26px;
@@ -52,10 +53,10 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .files { --shadow: rgba(0, 0, 0, .58); }
+  :root:not([data-theme="light"]) .files { --shadow: rgba(0, 0, 0, .58); --deck-dim: .72; }
 }
 
-:root[data-theme="dark"] .files { --shadow: rgba(0, 0, 0, .58); }
+:root[data-theme="dark"] .files { --shadow: rgba(0, 0, 0, .58); --deck-dim: .72; }
 
 /* ---------- stage & rack ---------- */
 
@@ -614,7 +615,7 @@
 .files.is-open .file:not(.is-open) {
   --oz: -70px;
   opacity: .26;
-  pointer-events: none;
+  pointer-events: none;              /* only the X closes an open file */
 }
 
 .file.is-moving { will-change: transform; }
@@ -676,11 +677,11 @@
        page is sized to leave that room inside the phone's width */
     --w: min(calc((100vw - var(--gutter) * 2) / 1.1), 340px);
     --h: calc(var(--w) / .744);
-    --tabh: 30px;
+    --tabh: 46px;                      /* a thumb-sized tab */
     --tabw: 100%;                      /* a full-width tab hides the cards behind */
     --fh: calc(var(--h) + var(--tabh));
     --step: 0px;
-    --deck: 38px;                      /* how much of each tab shows */
+    --deck: 50px;                      /* how much of each tab shows */
     --stage-h: calc(var(--fh) + var(--sp-8) + 3 * var(--deck));
     min-height: 0;
   }
@@ -706,6 +707,7 @@
     --sc: 1;                           /* the deck cards are full size */
     --oy: calc(var(--i, 0) * -1 * var(--deck));
     --oz: calc(var(--i, 0) * -24px);
+    transition: transform .74s var(--ease), opacity .7s var(--ease);
   }
 
   /* the open file steps out of the deck, and its cover stands up on the spine
@@ -720,7 +722,22 @@
 
   .file.is-open .file-cover { --cover: -88deg; }
 
-  .files.is-open .file:not(.is-open) { --oz: -90px; opacity: .18; }
+  .file-no { font-size: 11px; }
+  .file-nm { font-size: 13px; }
+
+  /* the rest of the deck stays behind the open file, lifted clear of its
+     standing cover so every tab still shows, and darkened so the open one
+     reads first */
+  .files.is-open .file:not(.is-open) {
+    --oy: calc(var(--i, 0) * -1 * var(--deck) - 40px);
+    --oz: calc(var(--i, 0) * -24px);   /* keep the deck's depth order */
+    opacity: .9;
+    filter: brightness(var(--deck-dim)) saturate(.85);
+  }
+
+  /* the open file's own tab steps aside, so the tabs behind it all show */
+  .file-tab { transition: opacity .3s var(--ease); }
+  .file.is-open .file-tab { opacity: 0; }
 
   .file-close { width: 44px; height: 44px; top: 4px; right: 4px; }
   .file-close svg { width: 15px; height: 15px; }

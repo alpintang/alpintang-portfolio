@@ -325,11 +325,18 @@
     lastFocus = entry.cover;
     root.classList.add('is-open');
 
+    entry.el.removeAttribute('inert');
     entry.el.classList.add('is-open');
     entry.el.classList.add('is-moving');
     entry.cover.setAttribute('aria-expanded', 'true');
     entry.page.removeAttribute('inert');
     loadMedia(entry);
+
+    /* while a file is open the others are out of play: no click, no focus,
+       no hover. Only the X (or Esc) closes it. */
+    for (var k = 0; k < files.length; k++) {
+      if (files[k].i !== index) files[k].el.setAttribute('inert', '');
+    }
 
     requestAnimationFrame(function () {
       if (!entry.page.contains(document.activeElement)) {
@@ -339,7 +346,6 @@
 
     movingT = setTimeout(function () { entry.el.classList.remove('is-moving'); }, 920);
 
-    document.addEventListener('pointerdown', onOutside, true);
     document.addEventListener('keydown', onOpenKey);
 
     emit('work-open', { index: index, id: entry.project.id || 'file-' + index });
@@ -359,7 +365,8 @@
     entry.cover.setAttribute('aria-expanded', 'false');
     releaseMedia(entry);
 
-    document.removeEventListener('pointerdown', onOutside, true);
+    for (var k = 0; k < files.length; k++) files[k].el.removeAttribute('inert');
+
     document.removeEventListener('keydown', onOpenKey);
 
     var target = lastFocus || entry.cover;
@@ -375,13 +382,6 @@
   function step(dir) {
     if (openIndex < 0) return;
     open((openIndex + dir + N) % N);
-  }
-
-  function onOutside(event) {
-    if (openIndex < 0) return;
-    var el = files[openIndex].el;
-    if (event.target instanceof Node && el.contains(event.target)) return;
-    close();
   }
 
   function onOpenKey(event) {
@@ -577,12 +577,13 @@
         index = fileAt(event.clientX, event.clientY);
       }
       if (!(index >= 0)) return;
-      if (index === openIndex) close();
-      else open(index);
+      if (openIndex >= 0) return;      // open: only the X button closes it
+      open(index);
     });
 
     stage.addEventListener('pointermove', function (event) {
       if (reduceMQ.matches) return;
+      if (openIndex >= 0) { setHover(-1); return; }
       if (event.target.closest && event.target.closest('.file-body')) { setHover(-1); return; }
       setHover(fileAt(event.clientX, event.clientY));
     }, { passive: true });
